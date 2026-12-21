@@ -1,204 +1,264 @@
 datasource db {
- provider = "postgresql"
- url      = env("DATABASE_URL")
- // directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // directUrl = env("DIRECT_URL")
 }
 
 generator client {
- provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 model User {
- id            String          @id @default(cuid())
- name          String?
- email         String          @unique
- emailVerified DateTime?
- image         String?
- role          String          @default("USER")
- accounts      Account[]
- sessions      Session[]
- projects      Project[]
- Authenticator Authenticator[]
+  id            String          @id @default(cuid())
+  name          String?
+  email         String          @unique
+  emailVerified DateTime?
+  image         String?
+  role          String          @default("USER")
+  accounts      Account[]
+  sessions      Session[]
+  projects      Project[]
+  Authenticator Authenticator[]
 
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
- BugReport BugReport[]
+  BugReport BugReport[]
+  apiKeys   ApiKey[]
 }
 
 model Project {
- id          String     @id @default(cuid())
- domain      String     @unique
- name        String
- description String?
- ownerId     String
- owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
- analytics   Analytics?
+  id          String     @id @default(cuid())
+  domain      String     @unique
+  name        String
+  description String?
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  analytics   Analytics?
+  events      Event[]
+  goals       Goal[]
 
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  /// Public read-only dashboard at /share/<shareToken> when isPublic
+  isPublic   Boolean @default(false)
+  shareToken String? @unique
 
- @@index([ownerId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+/// Raw, privacy-friendly analytics event (no IPs or cookies stored).
+model Event {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  /// pageview | session_start | session_end | event | outbound_click | download | form_submit | scroll_depth | performance | timing
+  type        String  @db.VarChar(32)
+  /// Custom event name (for type = "event")
+  name        String? @db.VarChar(128)
+  path        String  @db.VarChar(1024)
+  title       String? @db.VarChar(512)
+  referrer    String? @db.VarChar(1024)
+  source      String  @db.VarChar(253)
+  utmSource   String? @db.VarChar(200)
+  utmMedium   String? @db.VarChar(200)
+  utmCampaign String? @db.VarChar(200)
+
+  country  String     @db.VarChar(2)
+  device   DeviceType
+  os       String     @db.VarChar(64)
+  browser  String     @db.VarChar(64)
+  language String?    @db.VarChar(35)
+
+  /// sha256(dailySalt + ip + ua + domain) — rotates daily, not reversible
+  visitorHash String @db.VarChar(64)
+  sessionId   String @db.VarChar(64)
+  /// Milliseconds (load time for performance events, etc.)
+  duration    Int?
+  props       Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([projectId, type, createdAt])
+  @@index([projectId, sessionId])
+}
+
+/// A conversion goal: a custom event name or a page path.
+model Goal {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String   @db.VarChar(80)
+  /// "event" matches Event.name, "path" matches Event.path for pageviews
+  kind      String   @db.VarChar(16)
+  value     String   @db.VarChar(1024)
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, kind, value])
+  @@index([projectId])
 }
 
 model Analytics {
- id        String  @id @default(cuid())
- projectId String  @unique
- project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id        String  @id @default(cuid())
+  projectId String  @unique
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
- totalPageVisits Int @default(0)
- totalVisitors   Int @default(0)
+  totalPageVisits Int @default(0)
+  totalVisitors   Int @default(0)
 
- visitHistory VisitData[]
+  visitHistory VisitData[]
 
- routeAnalytics RouteAnalytics[]
+  routeAnalytics RouteAnalytics[]
 
- countryAnalytics CountryAnalytics[]
+  countryAnalytics CountryAnalytics[]
 
- deviceAnalytics DeviceAnalytics[]
+  deviceAnalytics DeviceAnalytics[]
 
- osAnalytics OSAnalytics[]
+  osAnalytics OSAnalytics[]
 
- sourceAnalytics SourceAnalytics[]
+  sourceAnalytics SourceAnalytics[]
 
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model VisitData {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- date       DateTime @db.Date
- pageVisits Int      @default(0)
- visitors   Int      @default(0)
+  date       DateTime @db.Date
+  pageVisits Int      @default(0)
+  visitors   Int      @default(0)
 
- @@unique([analyticsId, date])
- @@index([analyticsId])
- @@index([date])
+  @@unique([analyticsId, date])
+  @@index([analyticsId])
+  @@index([date])
 }
 
 model RouteAnalytics {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- route      String
- visitors   Int    @default(0)
- pageVisits Int    @default(0)
+  route      String
+  visitors   Int    @default(0)
+  pageVisits Int    @default(0)
 
- @@unique([analyticsId, route])
- @@index([analyticsId])
+  @@unique([analyticsId, route])
+  @@index([analyticsId])
 }
 
 model CountryAnalytics {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- countryCode String @db.VarChar(2)
- countryName String
- visitors    Int    @default(0)
+  countryCode String @db.VarChar(2)
+  countryName String
+  visitors    Int    @default(0)
 
- @@unique([analyticsId, countryCode])
- @@index([analyticsId])
+  @@unique([analyticsId, countryCode])
+  @@index([analyticsId])
 }
 
 model DeviceAnalytics {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- deviceType DeviceType
- visitors   Int        @default(0)
+  deviceType DeviceType
+  visitors   Int        @default(0)
 
- @@unique([analyticsId, deviceType])
- @@index([analyticsId])
+  @@unique([analyticsId, deviceType])
+  @@index([analyticsId])
 }
 
 model OSAnalytics {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- osName   String
- visitors Int    @default(0)
+  osName   String
+  visitors Int    @default(0)
 
- @@unique([analyticsId, osName])
- @@index([analyticsId])
+  @@unique([analyticsId, osName])
+  @@index([analyticsId])
 }
 
 model SourceAnalytics {
- id          String    @id @default(cuid())
- analyticsId String
- analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  analyticsId String
+  analytics   Analytics @relation(fields: [analyticsId], references: [id], onDelete: Cascade)
 
- sourceName String
- visitors   Int    @default(0)
+  sourceName String
+  visitors   Int    @default(0)
 
- @@unique([analyticsId, sourceName])
- @@index([analyticsId])
+  @@unique([analyticsId, sourceName])
+  @@index([analyticsId])
 }
 
 enum DeviceType {
- DESKTOP
- MOBILE
- TABLET
+  DESKTOP
+  MOBILE
+  TABLET
 }
 
 model Account {
- userId            String
- type              String
- provider          String
- providerAccountId String
- refresh_token     String?
- access_token      String?
- expires_at        Int?
- token_type        String?
- scope             String?
- id_token          String?
- session_state     String?
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
 
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
- user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
- @@id([provider, providerAccountId])
+  @@id([provider, providerAccountId])
 }
 
 model Session {
- sessionToken String   @unique
- userId       String
- expires      DateTime
- user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model VerificationToken {
- identifier String
- token      String
- expires    DateTime
+  identifier String
+  token      String
+  expires    DateTime
 
- @@id([identifier, token])
+  @@id([identifier, token])
 }
 
 model Authenticator {
- credentialID         String  @unique
- userId               String
- providerAccountId    String
- credentialPublicKey  String
- counter              Int
- credentialDeviceType String
- credentialBackedUp   Boolean
- transports           String?
+  credentialID         String  @unique
+  userId               String
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
 
- user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
- @@id([userId, credentialID])
+  @@id([userId, credentialID])
 }
 
 model Log {
@@ -218,4 +278,18 @@ model BugReport {
   owner       User     @relation(fields: [ownerId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+/// Read-only key for the public stats API. Only the sha256 hash is stored.
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String    @db.VarChar(80)
+  prefix     String    @db.VarChar(16)
+  hashedKey  String    @unique @db.VarChar(64)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }

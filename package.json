@@ -13,7 +13,11 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
@@ -74,6 +78,7 @@
     "prettier": "^3.10.3",
     "prisma": "^6.3.1",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
@@ -88,5 +93,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

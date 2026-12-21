@@ -2,6 +2,7 @@ import prisma from "@/lib/db";
 import { getCountryFromHeaders } from "@/lib/geo/request";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { isBot, parseUserAgent } from "@/lib/user-agent";
+import { referrerSource, visitorHash } from "@/lib/visitor";
 import {
   hostnameMatchesDomain,
   normalizeDomain,
@@ -66,17 +67,57 @@ export async function POST(req: NextRequest) {
     const isPageview = event === "pageview" ? 1 : 0;
     const isSession = event === "session_start" ? 1 : 0;
 
-    // Only pageviews / session starts change aggregates
-    if (!isPageview && !isSession) {
-      return reply({ success: true, event });
-    }
-
     const { code: countryCode, name: countryName } = getCountryFromHeaders(
       req.headers,
     );
-    const { device, os } = parseUserAgent(userAgent);
-    const sourceName = payload.utm?.source || payload.source || "direct";
+    const { device, os, browser } = parseUserAgent(userAgent);
+    const referrerHost = referrerSource(payload.referrer, domain);
+    const sourceName = (payload.utm?.source || referrerHost).slice(0, 253);
     const path = (payload.path || "/").slice(0, 1024);
+    const data = (payload.data ?? {}) as Record<string, unknown>;
+    const num = (v: unknown) =>
+      typeof v === "number" && Number.isFinite(v)
+        ? Math.max(0, Math.min(Math.round(v), 2_147_483_647))
+        : null;
+
+    await prisma.event.create({
+      data: {
+        projectId: project.id,
+        type: event.slice(0, 32),
+        name:
+          event === "event"
+            ? String(data.action ?? data.category ?? "custom").slice(0, 128)
+            : null,
+        path,
+        title: payload.title?.slice(0, 512) || null,
+        referrer: payload.referrer?.slice(0, 1024) || null,
+        source: sourceName,
+        utmSource: payload.utm?.source || null,
+        utmMedium: payload.utm?.medium || null,
+        utmCampaign: payload.utm?.campaign || null,
+        country: countryCode,
+        device,
+        os: os.slice(0, 64),
+        browser: browser.slice(0, 64),
+        language: payload.language || null,
+        visitorHash: visitorHash(ip, userAgent ?? "", domain),
+        sessionId: (payload.session_id || "unknown").slice(0, 64),
+        duration:
+          event === "performance"
+            ? num(data.load_time)
+            : event === "session_end"
+              ? num(data.duration)
+              : null,
+        props: Object.keys(data).length
+          ? (JSON.parse(JSON.stringify(data)) as object)
+          : undefined,
+      },
+    });
+
+    // Only pageviews / session starts change the legacy aggregate counters
+    if (!isPageview && !isSession) {
+      return reply({ success: true, event });
+    }
 
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
