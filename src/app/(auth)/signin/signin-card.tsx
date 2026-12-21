@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 type Props = {
   googleEnabled: boolean;
@@ -17,6 +18,9 @@ export const SignInCard = ({
   demoEnabled,
   callbackUrl,
 }: Props) => {
+  // One OAuth flow at a time: a second click would overwrite the PKCE
+  // verifier cookie and Google would reject the first code.
+  const [pending, setPending] = useState(false);
   return (
     <div className="grid min-h-screen w-full bg-background text-foreground lg:grid-cols-2">
       {/* brand panel */}
@@ -92,12 +96,19 @@ export const SignInCard = ({
 
               {googleEnabled && (
                 <form
-                  action={async () => {
-                    await signIn("google", { redirectTo: callbackUrl });
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (pending) return;
+                    setPending(true);
+                    signIn("google", { redirectTo: callbackUrl }).catch(() =>
+                      setPending(false),
+                    );
                   }}
                 >
                   <Button
                     type="submit"
+                    disabled={pending}
+                    aria-busy={pending}
                     className="h-11 w-full gap-2 bg-white text-neutral-900 hover:bg-neutral-200"
                   >
                     <svg
@@ -123,7 +134,7 @@ export const SignInCard = ({
                         fill="#EA4335"
                       />
                     </svg>
-                    Sign in with Google
+                    {pending ? "Redirecting to Google…" : "Sign in with Google"}
                   </Button>
                 </form>
               )}
