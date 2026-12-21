@@ -1,20 +1,22 @@
-import React from "react";
-import { headers } from "next/headers";
-import { SessionProvider } from "next-auth/react";
 import { auth } from "@/auth";
+import { SessionProvider } from "next-auth/react";
+import { ThemeProvider } from "next-themes";
+import React from "react";
 
-type Props = {
-  children: React.ReactNode;
-};
-
-const Provider = async ({ children }: Props) => {
-  // Wait for headers to be available
-  await headers();
-
-  // Now we can safely call auth()
+const Provider = async ({ children }: { children: React.ReactNode }) => {
   const session = await auth();
-
-  return <SessionProvider session={session}>{children}</SessionProvider>;
+  return (
+    <SessionProvider session={session}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        enableSystem
+        disableTransitionOnChange
+      >
+        {children}
+      </ThemeProvider>
+    </SessionProvider>
+  );
 };
 
 export default Provider;

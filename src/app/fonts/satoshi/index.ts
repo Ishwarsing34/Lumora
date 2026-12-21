@@ -5,27 +5,29 @@ export const satoshi = localFont({
     {
       path: "./Satoshi-Black.otf",
       weight: "900",
-      style: "black",
+      style: "normal",
     },
     {
       path: "./Satoshi-Bold.otf",
       weight: "700",
-      style: "bold",
+      style: "normal",
     },
     {
       path: "./Satoshi-Medium.otf",
       weight: "500",
-      style: "medium",
+      style: "normal",
     },
     {
       path: "./Satoshi-Regular.otf",
       weight: "400",
-      style: "regular",
+      style: "normal",
     },
     {
       path: "./Satoshi-Light.otf",
       weight: "300",
-      style: "light",
+      style: "normal",
     },
   ],
+  variable: "--font-satoshi",
+  display: "swap",
 });

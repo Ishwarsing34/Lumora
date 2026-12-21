@@ -53,6 +53,13 @@ const config = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        aurora: {
+          violet: "hsl(var(--aurora-violet) / <alpha-value>)",
+          aqua: "hsl(var(--aurora-aqua) / <alpha-value>)",
+          coral: "hsl(var(--aurora-coral) / <alpha-value>)",
+          lime: "hsl(var(--aurora-lime) / <alpha-value>)",
+          amber: "hsl(var(--aurora-amber) / <alpha-value>)",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
@@ -71,7 +78,24 @@ const config = {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      fontFamily: {
+        sans: [
+          "var(--font-satoshi)",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
+        mono: [
+          "var(--font-mono)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "monospace",
+        ],
+      },
       borderRadius: {
+        xl: "calc(var(--radius) + 4px)",
+        "2xl": "calc(var(--radius) + 8px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -93,6 +117,28 @@ const config = {
             height: "0",
           },
         },
+        "aurora-1": {
+          "0%": { transform: "translate(-10%, -10%) scale(1)" },
+          "100%": { transform: "translate(15%, 10%) scale(1.25)" },
+        },
+        "aurora-2": {
+          "0%": { transform: "translate(10%, 0%) scale(1.1) rotate(0deg)" },
+          "100%": {
+            transform: "translate(-15%, 15%) scale(0.9) rotate(25deg)",
+          },
+        },
+        "aurora-3": {
+          "0%": { transform: "translate(0%, 10%) scale(0.9)" },
+          "100%": { transform: "translate(-10%, -15%) scale(1.2)" },
+        },
+        "pulse-ring": {
+          "0%": { transform: "scale(0.8)", opacity: "0.8" },
+          "80%, 100%": { transform: "scale(2.4)", opacity: "0" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
         marquee: {
           from: {
             transform: "translateX(0)",
@@ -111,6 +157,12 @@ const config = {
         },
       },
       animation: {
+        "aurora-1": "aurora-1 22s ease-in-out infinite alternate",
+        "aurora-2": "aurora-2 28s ease-in-out infinite alternate",
+        "aurora-3": "aurora-3 34s ease-in-out infinite alternate",
+        "pulse-ring": "pulse-ring 2s cubic-bezier(0.4,0,0.6,1) infinite",
+        float: "float 6s ease-in-out infinite",
+        "spin-slow": "spin 12s linear infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         marquee: "marquee var(--duration) linear infinite",

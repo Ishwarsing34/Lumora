@@ -1,27 +1,42 @@
-import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/sonner";
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { instrumentSerif, jetbrainsMono, satoshi } from "./fonts";
 import "./globals.css";
 import Provider from "./provider";
-import { TailwindIndicator } from "@/components/globals/tailwind-indicator";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
-import Script from "next/script";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  title: "Analytics Dashboard | Real-Time Business Insights",
+  metadataBase: new URL(appUrl),
+  title: {
+    default: "Weblytics — Privacy-first, real-time web analytics",
+    template: "%s | Weblytics",
+  },
   description:
-    "Comprehensive analytics dashboard providing real-time business insights, data visualization, performance metrics, and customizable reporting tools.",
-  keywords:
-    "analytics dashboard, business intelligence, data visualization, performance metrics, KPI tracking, real-time analytics, business insights, reporting tools, data analysis",
+    "Cookieless, open-source web analytics. Real-time visitors, goals, performance and engagement insights in one beautiful dashboard.",
+  keywords: [
+    "web analytics",
+    "privacy-first analytics",
+    "cookieless analytics",
+    "real-time dashboard",
+    "Google Analytics alternative",
+  ],
+  openGraph: {
+    type: "website",
+    title: "Weblytics — Privacy-first, real-time web analytics",
+    description:
+      "Cookieless analytics with real-time visitors, goals and performance insights.",
+    url: appUrl,
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#07070b" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8fc" },
+  ],
 };
 
 // Dogfooding: track this app with itself when NEXT_PUBLIC_SELF_TRACK_DOMAIN is set
@@ -29,22 +44,25 @@ const selfTrackDomain = process.env.NEXT_PUBLIC_SELF_TRACK_DOMAIN;
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      {selfTrackDomain && (
-        <Script defer data-domain={selfTrackDomain} src="/tracking-script.js" />
-      )}
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} a antialiased`}
-      >
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${satoshi.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen antialiased">
+        {selfTrackDomain && (
+          <Script
+            defer
+            data-domain={selfTrackDomain}
+            src="/tracking-script.js"
+          />
+        )}
         <Provider>
           {children}
-          <TailwindIndicator />
+          <Toaster />
         </Provider>
-        <Toaster />
       </body>
     </html>
   );
