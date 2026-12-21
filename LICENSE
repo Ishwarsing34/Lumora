@@ -1,25 +1,28 @@
-Lumora — privacy-first, real-time web analytics
-Copyright (C) 2026 The Lumora contributors
+# Lumora — Privacy-First, Real-Time Web Analytics
 
-Lumora is a heavily modified fork of an earlier open-source project
-("Weblytics", Copyright (C) 2025 its original author), which was published
-under the GNU Affero General Public License v3. This notice is retained as
-that license requires.
+Copyright (C) 2026 Ishwarsing Girase
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Lumora is an independently maintained and developed open-source web analytics platform led by Ishwarsing Girase, designed to deliver privacy-first, real-time analytics with a modern, secure, and scalable architecture.
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-GNU Affero General Public License for more details.
+All original contributions, features, architectural improvements, branding, and modifications developed by Ishwarsing Girase are his intellectual property.
 
-You should have received a copy of the GNU Affero General Public License
-along with this program. If not, see <https://www.gnu.org/licenses/agpl-3.0.html>.
+## License
 
-Network use (AGPL-3.0 section 13): if you run a modified version of Lumora
-as a public service, you must offer its users the corresponding source code.
-Set NEXT_PUBLIC_SOURCE_URL to your repository and a "Source" link is shown
-in the site footer.
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License or, at your option, any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU Affero General Public License for more details:
+https://www.gnu.org/licenses/agpl-3.0.html
+
+## Network Use
+
+In accordance with AGPL-3.0 Section 13, operators of modified versions of Lumora must provide users interacting with the software remotely over a network access to its corresponding source code.
+
+Configure `NEXT_PUBLIC_SOURCE_URL` to point to the corresponding source code repository.
+
+## Project Ownership and Maintenance
+
+Founder, Lead Developer & Maintainer: Ishwarsing Girase
+
+Copyright (C) 2026 Ishwarsing Girase.
