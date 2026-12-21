@@ -8,7 +8,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 const prisma = new PrismaClient();
 const DAYS = Number(process.env.SEED_DAYS ?? 90);
-const DEMO_EMAIL = "demo@weblytics.local";
+const DEMO_EMAIL = "demo@lumora.local";
 
 // deterministic RNG so the demo looks the same every time
 function mulberry32(seed: number) {
@@ -179,7 +179,7 @@ const PROJECTS: ProjectSpec[] = [
     pages: [
       ["/", 40],
       ["/projects", 20],
-      ["/projects/weblytics", 12],
+      ["/projects/lumora", 12],
       ["/about", 10],
       ["/resume", 8],
       ["/contact", 6],
@@ -419,14 +419,12 @@ async function main() {
     await flush();
 
     await prisma.goal.createMany({
-      data: spec.events
-        .slice(0, 2)
-        .map(([name]) => ({
-          projectId: project.id,
-          name,
-          kind: "event",
-          value: name,
-        })),
+      data: spec.events.slice(0, 2).map(([name]) => ({
+        projectId: project.id,
+        name,
+        kind: "event",
+        value: name,
+      })),
       skipDuplicates: true,
     });
 

@@ -9,7 +9,16 @@ import {
   useReducedMotion,
   type HTMLMotionProps,
 } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+const useIsoLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /* ───────────── Reveal: fade/slide in once when scrolled into view ───────────── */
 
@@ -134,10 +143,20 @@ export function CountUp({
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
   const mv = useMotionValue(0);
-  const [text, setText] = useState(() => format(reduce ? value : 0));
+  // Render the real value on the server / without JS; animate only when visible
+  const [text, setText] = useState(() => format(value));
+  const [armed, setArmed] = useState(false);
+
+  useIsoLayoutEffect(() => {
+    if (!reduce && document.visibilityState === "visible") {
+      mv.set(0);
+      setText(format(0));
+      setArmed(true);
+    }
+  }, []);
 
   useEffect(() => {
-    if (reduce) {
+    if (!armed) {
       setText(format(value));
       return;
     }
@@ -146,10 +165,22 @@ export function CountUp({
       duration,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => setText(format(v)),
+      onComplete: () => setText(format(value)),
     });
-    return () => controls.stop();
+    // if the page gets hidden mid-animation, jump to the final value
+    const onHide = () => {
+      if (document.hidden) {
+        controls.stop();
+        setText(format(value));
+      }
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      controls.stop();
+      document.removeEventListener("visibilitychange", onHide);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, inView, reduce]);
+  }, [value, inView, armed]);
 
   return (
     <span ref={ref} className={cn("tabular", className)}>

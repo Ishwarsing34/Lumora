@@ -1,14 +1,5 @@
 export const NAV_LINKS = [
-  {
-    name: "Features",
-    link: "#",
-  },
-  {
-    name: "Pricing",
-    link: "#",
-  },
-  {
-    name: "Contact",
-    link: "#",
-  },
+  { name: "Features", link: "#features" },
+  { name: "How it works", link: "#how-it-works" },
+  { name: "FAQ", link: "#faq" },
 ];

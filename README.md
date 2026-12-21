@@ -1,40 +1,342 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Current state
+<img src="public/logo.svg" width="72" height="72" alt="Lumora logo" />
 
-<img width="497" alt="project" src="https://github.com/user-attachments/assets/d45acb97-f1d0-4778-b86b-35ba8de1246b" />
+# Lumora
 
-## Getting Started
+**Privacy-first, real-time web analytics you fully own.**
 
-First, run the development server:
+Cookieless visitor counting · live visitors · goals & custom events · Web Vitals · site-health checks · public share links · stats API
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2d3748?logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![License](https://img.shields.io/badge/license-AGPL--3.0-8b5cf6)
+
+</div>
+
+![Lumora dashboard (dark theme)](docs/screenshots/dashboard-dark.png)
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Local setup](#local-setup)
+- [Environment variables](#environment-variables)
+- [Adding the tracker to a website](#adding-the-tracker-to-a-website)
+- [Stats API](#stats-api)
+- [Scripts](#scripts)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [Security & privacy](#security--privacy)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
+---
+
+## Features
+
+| Area               | What you get                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Overview**       | Unique visitors, pageviews, bounce rate, visit duration and views per visit, each compared with the previous period. Interactive traffic chart with a ghosted previous-period line.              |
+| **Date ranges**    | 24 h, 7 d, 30 d, 90 d, 12 months or a custom range (stored in the URL, so views are shareable).                                                                                                  |
+| **Real-time**      | "Online now" badge and live panel (last 5 minutes, refreshed every 10 s).                                                                                                                        |
+| **Breakdowns**     | Top pages, sources/referrers, UTM campaigns, countries (with a world map), devices, operating systems and browsers. Each card has a searchable "view all" dialog.                                |
+| **Events & goals** | Track custom events from your site with `window.lumora.event(...)`; turn any event or page into a goal and see conversion rates.                                                                 |
+| **Engagement**     | Scroll-depth funnel, outbound-link clicks and form submissions.                                                                                                                                  |
+| **Performance**    | Real-user page-load timings (median and p75) with gauges.                                                                                                                                        |
+| **Site health**    | One-click check: site reachable, script installed, `data-domain` matches, data received in the last 24 h, plus SEO basics (title, description, OG image, favicon, viewport, `lang`, one `<h1>`). |
+| **Sharing**        | Toggle a public, read-only share link per project (`/share/<token>`); regenerate it at any time. `/demo` opens the first public project.                                                         |
+| **Export**         | Download raw events as CSV or JSON (with spreadsheet formula-injection protection).                                                                                                              |
+| **Stats API**      | Read-only `GET /api/v1/stats` using hashed API keys created in Settings.                                                                                                                         |
+| **UX**             | ⌘K / Ctrl K command palette, dark and light themes, motion that respects `prefers-reduced-motion`, responsive layout.                                                                            |
+| **Privacy**        | No cookies and no stored IP addresses. Visitors are counted with a daily-rotating salted hash. Do Not Track and Global Privacy Control are honoured.                                             |
+
+## Screenshots
+
+| Landing                                                           | Projects                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------- |
+| ![Landing page](docs/screenshots/landing-dark.png)                | ![Projects grid](docs/screenshots/projects-dark.png)  |
+| **Dashboard (light)**                                             | **Command palette**                                   |
+| ![Dashboard in light theme](docs/screenshots/dashboard-light.png) | ![Command palette](docs/screenshots/palette-dark.png) |
+
+## Tech stack
+
+- **Framework:** Next.js 15 (App Router, React Server Components, route handlers), React 19, TypeScript
+- **Data:** PostgreSQL 16 with Prisma 6. Statistics are computed with parameterised raw SQL (`Prisma.sql`) over a raw `Event` table.
+- **Auth:** NextAuth (Auth.js) v5 with JWT sessions: Google OAuth, plus a passwordless demo login that only works in development
+- **UI:** Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, cmdk, d3-geo + TopoJSON for the world map
+- **Design system "Aurora Noir":** HSL design tokens, five accent hues (violet, aqua, coral, lime, amber), Satoshi + Instrument Serif + JetBrains Mono
+- **Quality:** Vitest (unit + integration against a seeded database), Playwright, ESLint, Prettier, Husky + lint-staged
+
+## Architecture
+
+The full diagram is in [`docs/architecture.excalidraw`](docs/architecture.excalidraw). Open it at [excalidraw.com](https://excalidraw.com) (_File → Open_) or with the VS Code _Excalidraw_ extension. It is generated from [`scripts/gen-architecture.mjs`](scripts/gen-architecture.mjs). After editing the script, run `pnpm diagram`.
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    S[Tracked website<br/>tracking-script.js]
+    U[Dashboard user]
+    P[Public viewer]
+    K[API consumer]
+  end
+  subgraph Next.js
+    MW[middleware.ts<br/>JWT check]
+    T[/POST /api/track/]
+    PG[Pages: /projects, /projects/:site,<br/>/settings, /share/:token]
+    API[/api/project/*, /api/keys,<br/>/api/v1/stats/]
+  end
+  subgraph Domain
+    L[lib: visitor hash, UA, geo,<br/>rate limit, SSRF-safe fetch]
+    D[data-access/stats.ts<br/>raw SQL]
+  end
+  DB[(PostgreSQL)]
+  S -- sendBeacon --> T --> L --> DB
+  U --> MW --> PG --> D --> DB
+  P --> PG
+  K -- Bearer lm_… --> API --> D
+  PG --> API
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**How a pageview flows:**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. The tracker sends a small JSON beacon to `/api/track`.
+2. The route validates it with zod, checks that the page's hostname matches the project domain, drops bots and enforces a per-IP rate limit.
+3. It computes a cookieless visitor hash: `sha256(daily salt | ip | user-agent | domain)`. The salt rotates every UTC day and the IP address is never stored.
+4. It writes an `Event` row and updates the legacy aggregate tables in a single transaction.
+5. Dashboards read only from `data-access/stats.ts`, which runs indexed aggregate queries.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local setup
 
-## Learn More
+### Prerequisites
 
-To learn more about Next.js, take a look at the following resources:
+| Tool           | Version                   | Notes                                                                       |
+| -------------- | ------------------------- | --------------------------------------------------------------------------- |
+| Node.js        | ≥ 20 (22 LTS recommended) |                                                                             |
+| pnpm           | 10                        | `corepack enable` or `npm i -g pnpm`                                        |
+| Docker Desktop | any recent                | runs the local PostgreSQL. You can also use your own Postgres 14+ instance. |
+| Git            |                           |                                                                             |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Clone and install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+git clone <your-repo-url> lumora
+cd lumora
+pnpm install          # also runs `prisma generate`
+```
 
-## Deploy on Vercel
+### 2. Configure the environment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+cp .env.example .env
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then set at least `AUTH_SECRET`:
+
+```bash
+npx auth secret       # or: openssl rand -base64 32
+```
+
+The defaults already point to the Docker database and enable the local demo login, so Google keys are **optional** for local development.
+
+### 3. Start PostgreSQL
+
+```bash
+pnpm db:up            # docker compose up -d --wait db  → Postgres 16 on localhost:5439
+```
+
+### 4. Create the schema and load demo data
+
+```bash
+pnpm db:migrate       # prisma migrate deploy
+pnpm db:seed          # demo user + 3 projects with ~90 days of realistic traffic
+```
+
+The seed takes a few minutes. It creates `demo@lumora.local` with _Aurora Docs_, _Pixel Bakery_ and _Personal Portfolio_, and makes _Aurora Docs_ public so `/demo` works. Use `SEED_DAYS=30 pnpm db:seed` for a faster seed.
+
+### 5. Run the app
+
+```bash
+pnpm dev
+```
+
+Open <http://localhost:3000>, click **Get started**, then **Continue with demo account**.
+
+> **Tip:** the first page load in dev mode compiles on demand and can be slow on Windows. Run `pnpm build && pnpm start` for a fast, production-like experience. The demo login is disabled in production builds, so sign in with Google or open `/demo` there.
+
+### 6. (Optional) Google sign-in
+
+1. Create OAuth credentials in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (type: _Web application_).
+2. Add the authorised redirect URI `http://localhost:3000/api/auth/callback/google`.
+3. Put the values in `.env` as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then restart the app.
+
+### 7. Track your own local site (optional)
+
+Create a project whose domain is, for example, `localhost:5173`. Then add the snippet below to that site and check the **Site health** tab.
+
+## Environment variables
+
+| Variable                                | Required   | Description                                                                        |
+| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | ✅         | PostgreSQL connection string                                                       |
+| `AUTH_SECRET`                           | ✅         | Secret for signing session JWTs and the daily visitor-hash salt                    |
+| `AUTH_URL`                              | ✅ in prod | Public URL of the app, no trailing slash                                           |
+| `AUTH_TRUST_HOST`                       |            | `true` behind a proxy or on Vercel                                                 |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | prod       | Google OAuth. The Google button is hidden when these are unset.                    |
+| `ENABLE_DEMO_LOGIN`                     |            | `true` enables the passwordless demo login. Always off when `NODE_ENV=production`. |
+| `ADMIN_EMAILS`                          |            | Comma-separated emails that get the `ADMIN` role (can view logs)                   |
+| `NEXT_PUBLIC_APP_URL`                   | ✅         | Base URL used in install snippets                                                  |
+| `NEXT_PUBLIC_SELF_TRACK_DOMAIN`         |            | Track this dashboard with itself (the domain must exist as a project)              |
+| `NEXT_PUBLIC_SOURCE_URL`                |            | Link to your source code, shown in the footer (AGPL-3.0 §13)                       |
+
+Variables are validated at startup by [`src/lib/env.ts`](src/lib/env.ts), so a misconfiguration fails fast with a clear message.
+
+## Adding the tracker to a website
+
+```html
+<script
+  defer
+  data-domain="example.com"
+  src="https://your-lumora-host/tracking-script.js"
+></script>
+```
+
+- Pageviews (including single-page-app navigations), sessions, scroll depth, outbound clicks, form submits and load performance are captured automatically.
+- To send to a different collector, add `data-api="https://collector.example.com/api/track"`.
+- Custom events:
+
+```js
+window.lumora.event("signup"); // event named "signup"
+window.lumora.event("cta", "Start free trial"); // category + action (name = action)
+```
+
+`window.your_tracking` is kept as an alias for older installs.
+
+## Stats API
+
+1. Create a key in **Settings → API keys**. It is shown only once and stored as a SHA-256 hash.
+2. Call the API:
+
+```bash
+curl -H "Authorization: Bearer lm_xxxxxxxx" \
+  "http://localhost:3000/api/v1/stats?domain=docs.aurora-demo.dev&range=30d&breakdown=page,source"
+```
+
+| Query param | Values                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `domain`    | a project domain you own                                                                         |
+| `range`     | `24h`, `7d`, `30d`, `90d`, `12m`                                                                 |
+| `breakdown` | comma list of `page, source, referrer, campaign, medium, country, device, os, browser, language` |
+
+## Scripts
+
+| Command                     | What it does                                                      |
+| --------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`                  | Start the dev server                                              |
+| `pnpm build` / `pnpm start` | Production build / serve                                          |
+| `pnpm typecheck`            | `tsc --noEmit`                                                    |
+| `pnpm lint`                 | ESLint (Next + TypeScript rules)                                  |
+| `pnpm test`                 | Vitest unit + integration tests (integration needs the seeded DB) |
+| `pnpm db:up`                | Start Postgres in Docker                                          |
+| `pnpm db:migrate`           | Apply Prisma migrations                                           |
+| `pnpm db:seed`              | Load demo data                                                    |
+| `pnpm db:studio`            | Browse the database in Prisma Studio                              |
+| `pnpm diagram`              | Regenerate `docs/architecture.excalidraw`                         |
+| `pnpm format`               | Prettier                                                          |
+
+## Testing
+
+```bash
+pnpm db:up && pnpm db:migrate && pnpm db:seed   # once
+pnpm test
+```
+
+- `tests/unit` covers domain normalisation, hostname matching, the SSRF private-IP guard, user-agent parsing, the bot filter, visitor hashing and date ranges.
+- `tests/integration` runs the stats layer against the seeded database.
+
+## Project structure
+
+```
+├─ docs/                     architecture.excalidraw, screenshots
+├─ prisma/                   schema.prisma, migrations/, seed.ts
+├─ public/                   logo.svg, tracking-script.js
+├─ scripts/                  gen-architecture.mjs
+├─ src/
+│  ├─ app/
+│  │  ├─ (landing)/          marketing page
+│  │  ├─ (auth)/signin/      sign-in
+│  │  ├─ (root)/             authenticated app: projects, dashboard, settings
+│  │  ├─ share/[token]/      public read-only dashboard
+│  │  ├─ demo/               redirect to the public demo project
+│  │  └─ api/                track, project/*, keys, v1/stats, auth, health, account …
+│  ├─ components/
+│  │  ├─ dashboard/          KPI strip, chart, breakdowns, map, insights, health, setup
+│  │  ├─ motion/             Reveal, CountUp, AuroraBackground, SpotlightCard …
+│  │  └─ ui/                 shadcn/ui primitives
+│  ├─ data-access/           database queries (stats.ts, projects.ts)
+│  ├─ use-cases/             application logic (dashboard.ts, projects.ts)
+│  ├─ lib/                   env, api helpers, validation, rate limit, safe fetch, visitor hash, geo
+│  ├─ config/                site.ts (branding), nav, FAQ, features
+│  ├─ auth.ts / auth.config.ts / middleware.ts
+└─ tests/                    unit/, integration/
+```
+
+**Rebranding:** the product name lives in [`src/config/site.ts`](src/config/site.ts) and the logo in `public/logo.svg` (also `src/app/icon.svg`).
+
+## Security & privacy
+
+- **Owner scoping:** every project query is scoped to the signed-in owner. Public data is only reachable through an unguessable share token.
+- **Ingestion hardening:**
+  - zod schema validation and a 16 KB body cap
+  - hostname checks against the project domain, so `evil.com/?x=yoursite.com` is rejected
+  - bot filtering and a per-IP rate limit
+  - generic error messages, and payloads are never logged
+- **SSRF guard:** site-health and metadata fetches block private, loopback and link-local addresses on every redirect, with a 6-second timeout and a 1.5 MB cap.
+- **Headers:** CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`.
+- **API keys:** only SHA-256 hashes are stored, and each user can have at most 10 keys.
+- **Privacy:** no cookies are set by the tracker, IP addresses are never stored, the visitor hash salt rotates daily, and DNT/GPC are honoured.
+
+> **Rate limiting** is in-memory. That's ideal for a single instance. On multi-instance or serverless deployments, put a shared limiter (for example Redis or Upstash) in front of `/api/track`.
+
+## Deployment
+
+### Vercel
+
+1. Create a managed Postgres database (Neon, Supabase, Vercel Postgres, etc.) and set `DATABASE_URL`.
+2. Set `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`, the Google keys and `NEXT_PUBLIC_APP_URL`.
+3. Set the build command to `prisma migrate deploy && next build`.
+4. Add `https://<your-domain>/api/auth/callback/google` to your Google OAuth redirect URIs.
+
+### Any Node host
+
+```bash
+pnpm install --frozen-lockfile
+pnpm db:migrate
+NEXT_OUTPUT=standalone pnpm build    # produces .next/standalone
+cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+node .next/standalone/server.js
+```
+
+`GET /api/health` reports database connectivity for uptime checks.
+
+## Troubleshooting
+
+| Problem                                         | Fix                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Can't reach database server at localhost:5439` | Start Docker Desktop, then run `pnpm db:up`                                           |
+| Sign-in page shows no buttons                   | Set the Google keys, or `ENABLE_DEMO_LOGIN=true` in development                       |
+| Dashboard is empty                              | Run `pnpm db:seed`, or check the project's **Site health** tab                        |
+| Tracker requests return 400                     | `data-domain` must match the site's hostname (for example `www.` vs. the bare domain) |
+| Build fails with `no direct app page entry`     | A dev server is writing `.next` at the same time. Stop it and rebuild.                |
+
+## License
+
+[AGPL-3.0](LICENSE). Lumora is a heavily modified fork of an earlier AGPL-licensed project, and the required attribution is kept in `LICENSE`. If you run a modified version as a public service, publish your source and set `NEXT_PUBLIC_SOURCE_URL`.

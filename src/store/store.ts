@@ -3,11 +3,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 
 type ModalType =
-  | "createProject"
-  | "editProject"
-  | "deleteProject"
-  | "createBugReport"
-  | null;
+  "createProject" | "editProject" | "deleteProject" | "createBugReport" | null;
 
 interface ModalStore {
   isOpen: boolean;
@@ -36,7 +32,7 @@ export const useTabStore = create<TabStore>((set) => ({
 }));
 
 export const useSettingsTabStore = create<TabStore>((set) => ({
-  activeTab: "logs",
+  activeTab: "account",
   setActiveTab: (tabId) => set({ activeTab: tabId }),
 }));
 

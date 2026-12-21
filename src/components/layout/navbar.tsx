@@ -1,38 +1,33 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Sidebar } from "./sidebar";
 
-export const Navbar = () => {
-  return (
-    <nav className="top-0 left-0 z-[3] fixed flex justify-between items-center bg-black backdrop-blur-md px-6 pt-3 pb-3 border-gray-800 border-b w-full">
-      <Link href="/" className="flex items-center gap-2">
-        <Image src="/logo.svg" width={28} height={28} alt="Logo" />
-        <span className="bg-clip-text bg-gradient-to-r from-white to-neutral-500 font-medium text-transparent text-xl">
-          Weblytics
-        </span>
-      </Link>
-      <div className="flex items-center gap-2">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              size="icon"
-              className="md:hidden bg-[#C05D5D] hover:bg-[#c05d5dcb] text-gray-300"
-            >
-              <Menu size={24} />
-              <span className="sr-only">Toggle menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            side="left"
-            className="bg-black p-0 border-gray-800 border-r w-64"
-          >
-            <Sidebar />
-          </SheetContent>
-        </Sheet>
-      </div>
-    </nav>
-  );
-};
+export const Navbar = () => (
+  <nav className="glass fixed inset-x-0 top-0 z-30 flex items-center justify-between border-x-0 border-t-0 px-4 py-3">
+    <Link href="/projects" className="flex items-center gap-2">
+      <Image src="/logo.svg" width={24} height={24} alt="" />
+      <span className="font-semibold tracking-tight">Lumora</span>
+    </Link>
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button size="icon" variant="ghost" aria-label="Open menu">
+          <Menu />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-64 border-border p-0">
+        <SheetTitle className="sr-only">Navigation</SheetTitle>
+        <Sidebar mobile />
+      </SheetContent>
+    </Sheet>
+  </nav>
+);

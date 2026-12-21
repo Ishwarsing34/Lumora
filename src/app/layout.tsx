@@ -10,8 +10,8 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Weblytics — Privacy-first, real-time web analytics",
-    template: "%s | Weblytics",
+    default: "Lumora — Privacy-first, real-time web analytics",
+    template: "%s | Lumora",
   },
   description:
     "Cookieless, open-source web analytics. Real-time visitors, goals, performance and engagement insights in one beautiful dashboard.",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    title: "Weblytics — Privacy-first, real-time web analytics",
+    title: "Lumora — Privacy-first, real-time web analytics",
     description:
       "Cookieless analytics with real-time visitors, goals and performance insights.",
     url: appUrl,

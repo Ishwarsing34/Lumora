@@ -1,5 +1,5 @@
 {
-  "name": "analytics",
+  "name": "lumora",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -17,7 +17,8 @@
     "db:up": "docker compose up -d --wait db",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "diagram": "node scripts/gen-architecture.mjs"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
@@ -40,8 +41,11 @@
     "cheerio": "^1.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "d3-geo": "^3.1.2",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.4.5",
+    "i18n-iso-countries": "^7.14.0",
     "lucide-react": "^0.475.0",
     "metadata-scraper": "^0.2.61",
     "next": "^15.5.31",
@@ -57,7 +61,9 @@
     "sonner": "^2.0.1",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
+    "topojson-client": "^3.1.0",
     "ua-parser-js": "^2.0.2",
+    "world-atlas": "^2.0.2",
     "zod": "^3.24.2",
     "zsa": "^0.6.0",
     "zsa-react": "^0.2.3",
@@ -65,10 +71,14 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-copy-to-clipboard": "^5.0.7",
     "@types/react-dom": "^19",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "@types/ua-parser-js": "^0.7.39",
     "eslint": "^9",
     "eslint-config-next": "^15.5.31",

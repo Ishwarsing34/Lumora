@@ -45,3 +45,8 @@ prisma/data
 
 # local files
 .vscode
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

@@ -52,12 +52,12 @@ export const Issues = () => {
 
   return (
     <Card
-      className={`bg-transparent border border-[#383b4183] ${
+      className={`bg-transparent border border-border ${
         activeTab !== "issues" ? "hidden" : ""
       }`}
     >
       <CardHeader>
-        <CardTitle className="text-white">Bug Reports</CardTitle>
+        <CardTitle className="text-foreground">Bug Reports</CardTitle>
         <CardDescription>Report issues and track their status.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -71,7 +71,7 @@ export const Issues = () => {
           bugReports.map((report) => (
             <div
               key={report.id}
-              className="p-4 border border-[#383b4183] rounded-lg"
+              className="p-4 border border-border rounded-lg"
             >
               <div className="flex max-md:flex-col justify-between items-start md:items-center max-md:gap-4">
                 <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export const Issues = () => {
                     }}
                   />
                   <div>
-                    <p className="max-w-[220px] overflow-hidden font-medium text-white text-ellipsis whitespace-nowrap">
+                    <p className="max-w-[220px] overflow-hidden font-medium text-foreground text-ellipsis whitespace-nowrap">
                       {report.title}
                     </p>
                     <p className="text-muted-foreground text-sm">
@@ -119,10 +119,10 @@ export const Issues = () => {
           </div>
         )}
       </CardContent>
-      <CardFooter className="p-6 border-[#383b4183] border-t">
+      <CardFooter className="p-6 border-border border-t">
         <Button
           onClick={() => onOpen("createBugReport")}
-          className="bg-[#C05D5D] hover:bg-[#c05d5dcb]"
+          className="bg-primary hover:bg-primary/90"
         >
           Report New Bug
         </Button>

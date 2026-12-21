@@ -1,104 +1,138 @@
-import Image from "next/image";
-import Link from "next/link";
-import React from "react";
-import AnimationContainer from "@/components/globals/animation-container";
-import Wrapper from "@/components/globals/wrapper";
-import Images from "@/components/globals/images";
+"use client";
+
+import { AuroraBackground, LiveDot } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import Marquee from "@/components/ui/marquee";
-import SectionBadge from "@/components/ui/section-badge";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { LivePreview } from "./live-preview";
+
+const WORDS: { text: string; accent?: boolean }[] = [
+  { text: "Analytics" },
+  { text: "that" },
+  { text: "respect" },
+  { text: "everyone.", accent: true },
+];
 
 const Hero = () => {
-  const languages = [
-    Images.comp1,
-    Images.comp2,
-    Images.comp3,
-    Images.comp4,
-    Images.comp6,
-    Images.comp7,
-    Images.comp8,
+  const reduce = useReducedMotion();
+  const stack = [
+    "Next.js 15",
+    "React 19",
+    "TypeScript",
+    "Prisma",
+    "PostgreSQL",
+    "Tailwind",
+    "Framer Motion",
+    "Docker",
   ];
 
   return (
-    <Wrapper className="relative flex-1 pt-20 lg:pt-32 w-full h-full min-h-screen">
-      <div className="z-[11] flex lg:flex-row flex-col lg:gap-16 w-full h-full">
-        <div className="flex flex-col items-start gap-10 py-8 w-full">
-          <div className="flex flex-col items-start gap-4">
-            <AnimationContainer animation="fadeUp" delay={0.2}>
-              <SectionBadge title="Built using Next.Js" />
-            </AnimationContainer>
+    <section
+      aria-labelledby="hero-heading"
+      className="relative isolate flex min-h-screen w-full items-center overflow-hidden pb-16 pt-28 lg:pt-32"
+    >
+      <AuroraBackground />
+      <div className="mx-auto grid w-full max-w-screen-xl items-center gap-14 px-4 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-20">
+        <div className="flex flex-col items-start gap-7">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
+          >
+            <LiveDot />
+            Cookieless · Open source · Real-time
+          </motion.div>
 
-            <AnimationContainer animation="fadeUp" delay={0.4}>
-              <h1 className="bg-clip-text bg-gradient-to-r from-white to-neutral-500 font-medium text-transparent text-5xl lg:text-6xl !leading-tight">
-                {"Unlock Your Website's Potential"}
-              </h1>
-            </AnimationContainer>
+          <h1
+            id="hero-heading"
+            className="text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+          >
+            {WORDS.map((w, i) => (
+              <motion.span
+                key={w.text}
+                initial={
+                  reduce ? false : { opacity: 0, y: 18, filter: "blur(12px)" }
+                }
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{
+                  duration: 0.7,
+                  delay: 0.15 + i * 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className={
+                  w.accent
+                    ? "text-aurora inline-block pr-2 font-serif font-normal italic"
+                    : "mr-[0.25em] inline-block"
+                }
+              >
+                {w.text}
+              </motion.span>
+            ))}
+          </h1>
 
-            <AnimationContainer animation="fadeUp" delay={0.6}>
-              <p className="text-muted-foreground text-sm md:text-base lg:text-lg">
-                Unlock powerful insights with ease. Track visitor behavior,
-                monitor key metrics, and optimize performance effortlessly with
-                our intuitive analytics platform.
-              </p>
-            </AnimationContainer>
-          </div>
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.7 }}
+            className="max-w-xl text-base text-muted-foreground sm:text-lg"
+          >
+            Real-time, cookieless web analytics you fully own. Know what your
+            visitors love — without tracking who they are.
+          </motion.p>
 
-          <AnimationContainer animation="fadeUp" delay={0.8}>
-            <div className="w-full">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.85 }}
+            className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
+          >
+            <Button asChild variant="aurora" size="lg" className="h-12 px-7">
               <Link href="/projects">
-                <Button className="bg-[#C05D5D] hover:bg-[#c05d5dcb] w-full md:w-auto">
-                  Get Started Now
-                </Button>
+                Start tracking free <ArrowRight />
               </Link>
-            </div>
-          </AnimationContainer>
+            </Button>
+            <Button asChild variant="glass" size="lg" className="h-12 px-7">
+              <Link href="/demo">Live demo</Link>
+            </Button>
+          </motion.div>
 
-          <AnimationContainer animation="fadeUp" delay={1}>
-            <div className="flex flex-col items-start gap-4 py-4">
-              <p className="text-muted-foreground text-sm md:text-base">
-                Powering Insights with Cutting-Edge Technology
-              </p>
-              <div className="relative w-full max-w-[calc(100vw-2rem)] lg:max-w-lg">
-                <Marquee className="select-none [--duration:30s] [--gap:2rem]">
-                  {languages.map((Company, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-center items-center h-16 text-muted-foreground"
-                    >
-                      <Company className="grayscale-[1] w-auto h-12" />
-                    </div>
-                  ))}
-                </Marquee>
-                <div className="-right-1 z-40 absolute inset-y-0 bg-gradient-to-l from-[#101010] w-1/3 pointer-events-none"></div>
-                <div className="-left-1 z-40 absolute inset-y-0 bg-gradient-to-r from-[#101010] w-1/3 pointer-events-none"></div>
-              </div>
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 1.1 }}
+            className="flex w-full flex-col gap-2 pt-4"
+          >
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Built with modern tech
+            </p>
+            <div className="relative w-full max-w-md overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
+              <Marquee className="select-none py-1 [--duration:28s] [--gap:0.75rem]">
+                {stack.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-border/70 bg-card/40 px-3 py-1 font-mono text-xs text-muted-foreground backdrop-blur"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </Marquee>
             </div>
-          </AnimationContainer>
+          </motion.div>
         </div>
 
-        <AnimationContainer
-          animation="fadeRight"
-          delay={0.4}
-          className="z-[12]"
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full"
         >
-          <div className="relative flex flex-col justify-start items-start w-full h-min overflow-visible">
-            <div className="relative w-full lg:w-[1024px] lg:h-[auto,760px] lg:aspect-[1.3884514435695539/1]">
-              <div className="hidden lg:block right-[0%] z-50 absolute inset-y-0 bg-gradient-to-l from-black w-[60%] h-[86%] pointer-events-none"></div>
-              <div className="lg:absolute lg:inset-0">
-                <Image
-                  src="/bg/hero-1.png"
-                  alt="hero"
-                  sizes="1000px"
-                  width={1024}
-                  height={1024}
-                  className="rounded-xl lg:rounded-2xl min-w-full h-auto object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </AnimationContainer>
+          <LivePreview />
+        </motion.div>
       </div>
-    </Wrapper>
+    </section>
   );
 };
 

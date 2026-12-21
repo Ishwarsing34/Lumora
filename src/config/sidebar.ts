@@ -9,25 +9,18 @@ interface SidebarLinkItem {
 }
 
 const sidebarLinks: SidebarLinkItem[] = [
-  // {
-  //   href: "/dashboard",
-  //   icon: LayoutDashboard,
-  //   label: "Dashboard",
-  //   iconColor: "#5b98ff",
-  //   pattern: /^\/dashboard/,
-  // },
   {
     href: "/projects",
     icon: FolderGit2,
     label: "Projects",
-    iconColor: "#fc8c14",
+    iconColor: "hsl(var(--aurora-violet))",
     pattern: /^\/projects/,
   },
   {
     href: "/settings",
     icon: Settings,
     label: "Settings",
-    iconColor: "#54ffff",
+    iconColor: "hsl(var(--aurora-aqua))",
     pattern: /^\/settings/,
   },
 ];

@@ -17,7 +17,7 @@
   };
 
   if (!scriptElement || !dataDomain) {
-    console.warn("[weblytics] Missing data-domain attribute on the tracking script.");
+    console.warn("[lumora] Missing data-domain attribute on the tracking script.");
     return;
   }
   // Respect Do Not Track / Global Privacy Control
@@ -181,23 +181,24 @@
   }
 
   // Queue of tracking events
-  var queue = (window.your_tracking && window.your_tracking.q) || [];
+  var queue = ((window.lumora || window.your_tracking) || {}).q || [];
 
-  // Enhanced API with more options
-  window.your_tracking = function (eventName, eventData, options) {
+  // Public API: window.lumora(...)  (window.your_tracking kept as a legacy alias)
+  var api = function (eventName, eventData, options) {
     trigger(eventName, eventData, options);
   };
+  window.lumora = window.your_tracking = api;
 
   // Public API methods
-  window.your_tracking.pageview = function (customData) {
+  api.pageview = function (customData) {
     trigger("pageview", customData);
   };
 
-  window.your_tracking.event = function (category, action, label, value) {
+  api.event = function (category, action, label, value) {
     trigger("event", { category, action, label, value });
   };
 
-  window.your_tracking.timing = function (category, variable, time, label) {
+  api.timing = function (category, variable, time, label) {
     trigger("timing", { category, variable, time, label });
   };
 
@@ -205,12 +206,12 @@
   for (var i = 0; i < queue.length; i++) {
     var args = queue[i];
     if (typeof args[0] === "string") {
-      window.your_tracking.apply(this, args);
+      api.apply(this, args);
     }
   }
 
   function trackPageView() {
-    window.your_tracking.pageview();
+    api.pageview();
   }
 
   function trackSessionStart() {

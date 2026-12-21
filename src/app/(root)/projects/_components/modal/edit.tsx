@@ -61,7 +61,7 @@ export const EditModal = memo(() => {
           value !== ""
         ) {
           setDomainError(
-            "Please enter a valid domain (e.g., example.com or subdomain.example.com)"
+            "Please enter a valid domain (e.g., example.com or subdomain.example.com)",
           );
         } else {
           setDomainError("");
@@ -78,7 +78,7 @@ export const EditModal = memo(() => {
         }));
       }
     },
-    []
+    [],
   );
 
   const onSubmit = useCallback(async () => {
@@ -95,7 +95,7 @@ export const EditModal = memo(() => {
       !localhostRegex.test(data.domain)
     ) {
       return toast.error(
-        "Please enter a valid domain (e.g., example.com or subdomain.example.com)"
+        "Please enter a valid domain (e.g., example.com or subdomain.example.com)",
       );
     }
 
@@ -119,13 +119,20 @@ export const EditModal = memo(() => {
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
+      // only while this modal is open, and never from the multi-line description
+      if (
+        e.key === "Enter" &&
+        isOpen &&
+        type === "editProject" &&
+        !(e.target instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault();
         onSubmit();
       }
     };
     document.addEventListener("keydown", handleKeyPress);
     return () => document.removeEventListener("keydown", handleKeyPress);
-  }, [onSubmit]);
+  }, [onSubmit, isOpen, type]);
 
   return (
     <Dialog
@@ -141,11 +148,11 @@ export const EditModal = memo(() => {
             </span>
           </DialogTitle>
           <div className="px-4 h-full">
-            <div className="flex flex-col items-start gap-2 mt-2 py-2 border-[#383b4183] border-b">
-              <Package size={18} className="ml-2 text-[#626366]" />
+            <div className="flex flex-col items-start gap-2 mt-2 py-2 border-border border-b">
+              <Package size={18} className="ml-2 text-muted-foreground" />
               <Input
                 style={{ fontSize: "24px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-white placeholder:text-[24px] placeholder:text-[#626366]"
+                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-foreground placeholder:text-[24px] placeholder:text-muted-foreground"
                 placeholder="Project name"
                 name="name"
                 value={data.name}
@@ -153,8 +160,8 @@ export const EditModal = memo(() => {
               />
               <Input
                 style={{ fontSize: "16px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-white placeholder:text-[16px] placeholder:text-[#626366]"
-                placeholder="Domain (mihircodes.in)"
+                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-foreground placeholder:text-[16px] placeholder:text-muted-foreground"
+                placeholder="Domain (example.com)"
                 name="domain"
                 value={data.domain}
                 onChange={handleChange}
@@ -166,7 +173,7 @@ export const EditModal = memo(() => {
             <div className="mt-4">
               <Textarea
                 style={{ fontSize: "14px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-[320px] font-medium text-white placeholder:text-[14px] placeholder:text-[#626366] resize-none"
+                className="bg-transparent px-2 py-1 border-0 outline-0 h-[320px] font-medium text-foreground placeholder:text-[14px] placeholder:text-muted-foreground resize-none"
                 placeholder="Write a description, a project brief..."
                 name="description"
                 value={data.description}
@@ -175,16 +182,16 @@ export const EditModal = memo(() => {
             </div>
           </div>
         </DialogHeader>
-        <DialogFooter className="px-2 pt-3 border-[#383b4183] border-t">
+        <DialogFooter className="px-2 pt-3 border-border border-t">
           <button
             onClick={onClose}
-            className="bg-[#323232] hover:bg-[#32323298] px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="bg-card hover:bg-muted px-6 py-0 rounded-lg w-fit h-8 text-foreground text-xs"
           >
             Cancel
           </button>
           <button
             onClick={onSubmit}
-            className="bg-[#3d7682] hover:bg-[#3d7782c3] px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="bg-primary hover:bg-primary/90 px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
           >
             {updating ? "Updating..." : "Update Project"}
           </button>

@@ -80,10 +80,10 @@ export const CreateBugReportModal = memo(() => {
             </span>
           </DialogTitle>
           <div className="px-4 h-full">
-            <div className="flex flex-col items-start gap-2 mt-2 py-2 border-[#383b4183] border-b">
+            <div className="flex flex-col items-start gap-2 mt-2 py-2 border-border border-b">
               <Input
                 style={{ fontSize: "24px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-white placeholder:text-[24px] placeholder:text-[#626366]"
+                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-foreground placeholder:text-[24px] placeholder:text-muted-foreground"
                 placeholder="Bug title"
                 name="title"
                 value={data.title}
@@ -93,7 +93,7 @@ export const CreateBugReportModal = memo(() => {
             <div className="mt-4">
               <Textarea
                 style={{ fontSize: "14px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-[320px] font-medium text-white placeholder:text-[14px] placeholder:text-[#626366] resize-none"
+                className="bg-transparent px-2 py-1 border-0 outline-0 h-[320px] font-medium text-foreground placeholder:text-[14px] placeholder:text-muted-foreground resize-none"
                 placeholder="Describe the bug..."
                 name="description"
                 value={data.description}
@@ -102,16 +102,16 @@ export const CreateBugReportModal = memo(() => {
             </div>
           </div>
         </DialogHeader>
-        <DialogFooter className="px-2 pt-3 border-[#383b4183] border-t">
+        <DialogFooter className="px-2 pt-3 border-border border-t">
           <button
             onClick={onClose}
-            className="bg-[#323232] hover:bg-[#32323298] px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="bg-card hover:bg-muted px-6 py-0 rounded-lg w-fit h-8 text-foreground text-xs"
           >
             Cancel
           </button>
           <button
             onClick={onSubmit}
-            className="bg-[#3d7682] hover:bg-[#3d7782c3] px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="bg-primary hover:bg-primary/90 px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
           >
             {creating ? "Creating..." : "Create Report"}
           </button>

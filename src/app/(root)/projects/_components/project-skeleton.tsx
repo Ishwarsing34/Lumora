@@ -1,14 +1,10 @@
-import React from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-
-export const ProjectSkelteon = () => {
-  return (
-    <div className="p-3 w-full h-full">
-      <div className="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full">
-        <Skeleton className="bg-slate-500 border border-[#27282D] rounded-md w-full h-[100px]" />
-        <Skeleton className="bg-slate-500 border border-[#27282D] rounded-md w-full h-[100px]" />
-        <Skeleton className="bg-slate-500 border border-[#27282D] rounded-md w-full h-[100px]" />
-      </div>
-    </div>
-  );
-};
+export const ProjectSkelteon = () => (
+  <div
+    className="grid w-full grid-cols-1 gap-4 p-4 md:grid-cols-2 md:p-8 xl:grid-cols-3"
+    aria-busy="true"
+  >
+    {Array.from({ length: 3 }).map((_, i) => (
+      <div key={i} className="shimmer h-[210px] rounded-2xl border" />
+    ))}
+  </div>
+);

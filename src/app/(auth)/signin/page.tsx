@@ -2,7 +2,7 @@ import { env } from "@/lib/env";
 import type { Metadata } from "next";
 import { SignInCard } from "./signin-card";
 
-export const metadata: Metadata = { title: "Sign in | Weblytics" };
+export const metadata: Metadata = { title: "Sign in | Lumora" };
 
 type Props = { searchParams: Promise<{ callbackUrl?: string }> };
 

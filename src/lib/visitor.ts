@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
  */
 export function dailySalt(
   date = new Date(),
-  secret = process.env.AUTH_SECRET ?? "weblytics",
+  secret = process.env.AUTH_SECRET ?? "lumora",
 ) {
   const day = date.toISOString().slice(0, 10);
   return createHash("sha256").update(`${secret}:${day}`).digest("hex");

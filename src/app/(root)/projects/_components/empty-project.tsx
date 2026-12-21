@@ -1,38 +1,28 @@
 "use client";
 
+import { Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/store/store";
-import Image from "next/image";
-import React from "react";
+import { Plus, Sparkles } from "lucide-react";
 
 export const EmptyProject = () => {
   const { onOpen } = useModal();
   return (
-    <div className="flex justify-center items-center w-full h-full">
-      <div className="flex flex-col items-start gap-4">
-        <Image
-          src="/icons/project.svg"
-          width={100}
-          height={80}
-          className="w-auto h-[80px]"
-          alt="project"
-        />
-        <div className="flex flex-col gap-3">
-          <h3 className="text-white">Projects</h3>
-          <p className="max-w-[360px] text-[#5B5B5D] text-sm text-pretty">
-            Add projects and track their analytics in real time. By monitoring
-            key metrics, you gain valuable insights into performance, helping
-            you make data-driven decisions to improve and grow your project
-            effectively.
-          </p>
-        </div>
-        <Button
-          onClick={() => onOpen("createProject")}
-          className="bg-[#3d7682] hover:bg-[#3d7782c3] px-6 py-0 w-fit h-8 text-sm"
-        >
-          Create new project
-        </Button>
+    <Reveal className="gradient-border glass flex max-w-md flex-col items-center gap-4 rounded-3xl p-10 text-center">
+      <div className="relative grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-aurora-violet to-aurora-coral shadow-[0_10px_40px_-10px_hsl(var(--aurora-violet))]">
+        <Sparkles className="size-7 text-white" />
       </div>
-    </div>
+      <h2 className="text-2xl font-semibold tracking-tight">
+        Track your first{" "}
+        <span className="font-serif italic text-aurora">website</span>
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Add a project, paste one script tag, and watch visitors, goals and
+        performance stream in — no cookies required.
+      </p>
+      <Button variant="aurora" onClick={() => onOpen("createProject")}>
+        <Plus /> Create project
+      </Button>
+    </Reveal>
   );
 };

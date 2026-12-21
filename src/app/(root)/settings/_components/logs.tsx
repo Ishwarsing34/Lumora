@@ -30,12 +30,12 @@ export const Logs = ({ logs }: { logs: any[] }) => {
 
   return (
     <Card
-      className={`bg-transparent border border-[#383b4183] ${
+      className={`bg-transparent border border-border ${
         activeTab !== "logs" ? "hidden" : ""
       }`}
     >
       <CardHeader>
-        <CardTitle className="text-white">Product Log</CardTitle>
+        <CardTitle className="text-foreground">Product Log</CardTitle>
         <CardDescription>
           Admin-generated log of product updates, maintenance, and changes.
         </CardDescription>
@@ -51,16 +51,16 @@ export const Logs = ({ logs }: { logs: any[] }) => {
             return (
               <div
                 key={i}
-                className="flex items-start gap-4 pb-4 border-[#383b4183] last:border-0 border-b"
+                className="flex items-start gap-4 pb-4 border-border last:border-0 border-b"
               >
                 <div
                   className="flex justify-center items-center mt-1 rounded-full w-8 h-8"
                   style={{ backgroundColor: color }}
                 >
-                  <IconComponent className="w-4 h-4 text-white" />
+                  <IconComponent className="w-4 h-4 text-foreground" />
                 </div>
                 <div className="space-y-1">
-                  <p className="font-medium text-white">{entry.message}</p>
+                  <p className="font-medium text-foreground">{entry.message}</p>
                   <p className="text-muted-foreground text-sm">
                     {entry.user?.email || "System"}
                   </p>
@@ -72,8 +72,8 @@ export const Logs = ({ logs }: { logs: any[] }) => {
             );
           })
         ) : (
-          <div className="flex flex-col flex-grow flex-1 justify-center items-center gap-3 p-3 w-full h-full min-h-[148px] text-white">
-            <CloudAlert className="text-white" size={32} />
+          <div className="flex flex-col flex-grow flex-1 justify-center items-center gap-3 p-3 w-full h-full min-h-[148px] text-foreground">
+            <CloudAlert className="text-foreground" size={32} />
             No Data Found
           </div>
         )}

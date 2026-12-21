@@ -1,5 +1,5 @@
 export const AUTH_ROUTES = ["/signin"];
-export const PUBLIC_ROUTES = ["/"];
+export const PUBLIC_ROUTES = ["/", "/demo"];
 /** Prefixes that never require auth (e.g. public shared dashboards). */
 export const PUBLIC_PREFIXES = ["/share/"];
 export const DEFAULT_LOGIN_REDIRECT = "/projects";

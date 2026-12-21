@@ -5,22 +5,33 @@ export type FAQItem = {
 
 export const FAQS: FAQItem[] = [
   {
-    question: "What kind of analytics does this tool provide?",
+    question: "Is Lumora GDPR-friendly? Do I need a cookie banner?",
     answer:
-      "Our platform provides insights into website metadata, Open Graph images, and essential SEO information to help you understand how your site appears in search engines and social media.",
+      "Lumora sets no cookies and stores no personal data. Visitors are counted with a daily-rotating, salted hash of non-identifying request data, so there is nothing to consent to and no banner to show.",
   },
   {
-    question: "Do I need technical knowledge to use this tool?",
+    question: "How do you count visitors without cookies?",
     answer:
-      "Not at all! Our user-friendly interface makes it easy for anyone to analyze a website’s SEO performance and metadata without requiring coding or technical expertise.",
+      "Each visit is reduced to a one-way hash that changes every day. We can tell that two pageviews came from the same browser today, but we can never identify who it was or follow them across days or sites.",
   },
   {
-    question: "How do I check my website’s SEO data?",
+    question: "Does it work with single-page apps?",
     answer:
-      "Simply enter your website URL, and our tool will fetch and display key SEO data, including title tags, meta descriptions, Open Graph images, and indexing information.",
+      "Yes. The tracking script listens to the History API, so client-side route changes in Next.js, React Router, Vue and similar frameworks are recorded as pageviews automatically.",
   },
   {
-    question: "Is this tool free to use?",
-    answer: "Yes, our basic features are completely free.",
+    question: "Can I track custom events and goals?",
+    answer:
+      'Absolutely. Call window.lumora.event("signup") (or window.lumora.event("cta", "Start trial")) from anywhere in your code, then mark that event as a goal to see conversion rates in your dashboard.',
+  },
+  {
+    question: "Can I self-host it?",
+    answer:
+      "Yes. Lumora is open source and ships with a Dockerfile and docker-compose setup. Bring a Postgres database, set your environment variables, and you own every byte of your data.",
+  },
+  {
+    question: "How much does it cost?",
+    answer:
+      "It is free and open source. Run it yourself with Docker, or deploy it to your favourite platform at no licence cost.",
   },
 ];

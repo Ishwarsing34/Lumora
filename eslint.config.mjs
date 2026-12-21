@@ -44,12 +44,19 @@ const eslintConfig = [
       "fixtures/**",
       "test/fixtures/**",
       "__mocks__/**",
-      "tsconfig.json"
+      "tsconfig.json",
+      "public/tracking-script.js",
+      "playwright-report/**",
+      "test-results/**"
     ],
   },
   {
     rules: {
-      "no-unused-vars": "warn",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" },
+      ],
     },
   },
 ];

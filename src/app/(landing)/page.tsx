@@ -1,31 +1,19 @@
-import React from "react";
-import Hero from "./_components/hero";
-import Perks from "./_components/features";
-import FAQ from "./_components/faq";
 import CTA from "./_components/cta";
+import FAQ from "./_components/faq";
+import Perks from "./_components/features";
+import Hero from "./_components/hero";
+import HowItWorks from "./_components/how-it-works";
+import StatsBand from "./_components/stats-band";
 
 const HomePage = () => {
   return (
-    <div className="relative flex flex-col w-full overflow-x-hidden">
-      <div
-        className="top-0 left-0 z-[10] absolute w-full h-[200px] rotate-[180deg]"
-        style={{
-          maskImage: "linear-gradient(transparent, black 85%)",
-          backgroundColor: "#c05d5d65",
-        }}
-      />
-      <section className="w-full">
-        <Hero />
-      </section>
-      <section className="w-full">
-        <Perks />
-      </section>
-      <section className="w-full">
-        <FAQ />
-      </section>
-      <section className="w-full">
-        <CTA />
-      </section>
+    <div className="relative flex w-full flex-col overflow-x-hidden">
+      <Hero />
+      <StatsBand />
+      <Perks />
+      <HowItWorks />
+      <FAQ />
+      <CTA />
     </div>
   );
 };

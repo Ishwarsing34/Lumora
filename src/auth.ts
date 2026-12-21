@@ -20,7 +20,7 @@ declare module "next-auth" {
   }
 }
 
-export const DEMO_USER_EMAIL = "demo@weblytics.local";
+export const DEMO_USER_EMAIL = "demo@lumora.local";
 
 const providers: Provider[] = [
   Google({
