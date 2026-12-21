@@ -2,6 +2,7 @@ import "server-only";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 
 export type AccessibleProject = {
   id: string;
@@ -26,18 +27,20 @@ const select = {
 } as const;
 
 /** Project owned by the signed-in user, looked up by id or domain. */
-export async function getOwnedProject(
-  idOrDomain: string,
-  userId: string,
-): Promise<AccessibleProject | null> {
-  return prisma.project.findFirst({
-    where: {
-      ownerId: userId,
-      OR: [{ id: idOrDomain }, { domain: idOrDomain }],
-    },
-    select,
-  });
-}
+/** Deduplicated per request (React cache), so layout + page share one query. */
+export const getOwnedProject = cache(
+  async (
+    idOrDomain: string,
+    userId: string,
+  ): Promise<AccessibleProject | null> =>
+    prisma.project.findFirst({
+      where: {
+        ownerId: userId,
+        OR: [{ id: idOrDomain }, { domain: idOrDomain }],
+      },
+      select,
+    }),
+);
 
 /** Project exposed via a public share link. */
 export async function getSharedProject(

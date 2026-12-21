@@ -26,7 +26,8 @@ export function getWorldShapes(): CountryShape[] {
     ],
     fc,
   );
-  const path = geoPath(projection);
+  // 1 decimal is sub-pixel at this size and roughly halves the payload
+  const path = geoPath(projection).digits(1);
   cache = fc.features
     .filter((f) => f.properties?.name !== "Antarctica")
     .map((f) => {

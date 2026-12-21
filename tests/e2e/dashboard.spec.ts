@@ -55,7 +55,8 @@ test.describe("dashboard", () => {
   });
 
   test("unknown project domain is a 404", async ({ authedPage: page }) => {
-    await page.goto("/projects/no-such-site.example.com");
+    const res = await page.goto("/projects/no-such-site.example.com");
+    expect(res?.status()).toBe(404);
     await expect(page.getByText("This page wandered off")).toBeVisible();
   });
 });

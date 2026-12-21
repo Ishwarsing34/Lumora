@@ -9,7 +9,6 @@ import {
   getSummary,
   getTimeseries,
 } from "@/data-access/stats";
-import { getWorldShapes } from "@/lib/geo/world-paths";
 import type { AccessibleProject } from "@/lib/project-access";
 import { RANGE_LABELS, resolveRange, type DateRange } from "@/lib/stats/range";
 
@@ -78,7 +77,6 @@ export async function loadDashboard(
     scroll,
     performance,
     live,
-    worldShapes: getWorldShapes(),
     hasData: summary.current.pageviews + summary.previous.pageviews > 0,
   };
 }

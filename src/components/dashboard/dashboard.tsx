@@ -257,11 +257,7 @@ export function Dashboard({
                 />
               </div>
               <div className="grid gap-4 xl:grid-cols-3">
-                <WorldMap
-                  shapes={data.worldShapes}
-                  countries={b.countries}
-                  className="xl:col-span-2"
-                />
+                <WorldMap countries={b.countries} className="xl:col-span-2" />
                 <BreakdownCard
                   title="Countries"
                   icon={<MapPinned />}

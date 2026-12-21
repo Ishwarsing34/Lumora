@@ -5,21 +5,40 @@ import type { BreakdownRow } from "@/data-access/stats";
 import { flagEmoji } from "@/lib/format";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Panel, useAuroraColors } from "./shared";
 
 type Shape = { code: string; name: string; d: string };
 
+// Fetched once per tab (and HTTP-cached), shared by every map instance.
+let shapesPromise: Promise<Shape[]> | null = null;
+function useWorldShapes() {
+  const [shapes, setShapes] = useState<Shape[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    shapesPromise ??= fetch("/world-shapes.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => {
+        shapesPromise = null;
+        return [];
+      });
+    shapesPromise.then((s) => alive && setShapes(s));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return shapes;
+}
+
 export function WorldMap({
-  shapes,
   countries,
   className,
 }: {
-  shapes: Shape[];
   countries: BreakdownRow[];
   className?: string;
 }) {
   const c = useAuroraColors();
+  const shapes = useWorldShapes();
   const [hover, setHover] = useState<{
     shape: Shape;
     x: number;
@@ -61,7 +80,17 @@ export function WorldMap({
             </radialGradient>
           </defs>
           <rect width="960" height="470" fill="url(#map-glow)" />
-          {shapes.map((s, i) => {
+          {!shapes && (
+            <rect
+              width="960"
+              height="470"
+              rx="12"
+              className="shimmer"
+              fill="currentColor"
+              opacity={0.04}
+            />
+          )}
+          {(shapes ?? []).map((s, i) => {
             const v = byCode.get(s.code) ?? 0;
             const a = intensity(v);
             return (
