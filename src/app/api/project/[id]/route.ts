@@ -1,108 +1,75 @@
-import { auth } from "@/auth";
+import {
+  fail,
+  json,
+  limitOr429,
+  readJson,
+  requireUser,
+  zodFail,
+} from "@/lib/api";
 import prisma from "@/lib/db";
+import { projectInputSchema } from "@/lib/validations";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+type Ctx = { params: Promise<{ id: string }> };
+
+export async function DELETE(_req: Request, { params }: Ctx) {
   const { id } = await params;
+  const { user, response } = await requireUser();
+  if (!user) return response;
+
+  const limited = await limitOr429("mutation", user.id);
+  if (limited) return limited;
 
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json(
-        { user: null, message: "Unauthorized", success: false },
-        { status: 403 },
-      );
-    }
-
-    const deletedProject = await prisma.project.deleteMany({
-      where: { id, ownerId: session.user.id },
+    const deleted = await prisma.project.deleteMany({
+      where: { id, ownerId: user.id },
     });
-
-    if (deletedProject.count === 0) {
-      return NextResponse.json(
-        { message: "Project not found or unauthorized", success: false },
-        { status: 404 },
-      );
-    }
+    if (deleted.count === 0) return fail("Project not found", 404);
 
     revalidateTag("projects");
     revalidatePath("/projects");
-
-    return NextResponse.json(
-      { message: "Project deleted", success: true },
-      { status: 200 },
-    );
+    return json({ message: "Project deleted", success: true });
   } catch (error) {
-    console.error("Error deleting project:", error);
-    return NextResponse.json(
-      { message: "Internal Server Error", success: false },
-      { status: 500 },
-    );
+    console.error("[api/project] delete failed", error);
+    return fail("Internal Server Error", 500);
   }
 }
 
-export async function PATCH(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
+  const { user, response } = await requireUser();
+  if (!user) return response;
+
+  const limited = await limitOr429("mutation", user.id);
+  if (limited) return limited;
+
+  const parsed = projectInputSchema.safeParse(await readJson(req));
+  if (!parsed.success) return zodFail(parsed.error);
+  const values = parsed.data;
+
   try {
-    const session = await auth();
-
-    if (!session) {
-      return NextResponse.json(
-        { user: null, message: "Unauthorized", success: false },
-        { status: 403 },
-      );
-    }
-    const values = await req.json();
-
-    if (!values.domain || !values.name || !values.description) {
-      return NextResponse.json(
-        { message: "Missing required fields", success: false },
-        { status: 400 },
-      );
-    }
-
-    // Check if the project exists and belongs to the user
-    const existingProject = await prisma.project.findFirst({
-      where: { id, ownerId: session.user.id },
+    const existing = await prisma.project.findFirst({
+      where: { id, ownerId: user.id },
+      select: { id: true },
     });
+    if (!existing) return fail("Project not found", 404);
 
-    if (!existingProject) {
-      return NextResponse.json(
-        { message: "Project not found or unauthorized", success: false },
-        { status: 404 },
-      );
-    }
+    const clash = await prisma.project.findFirst({
+      where: { domain: values.domain, NOT: { id } },
+      select: { id: true },
+    });
+    if (clash) return fail("Domain already exists", 409);
 
-    // Update the project
-    const updatedProject = await prisma.project.update({
+    const project = await prisma.project.update({
       where: { id },
-      data: {
-        domain: values.domain,
-        name: values.name,
-        description: values.description,
-      },
+      data: values,
     });
 
-    // Revalidate the cache
     revalidateTag("projects");
     revalidatePath("/projects");
-
-    return NextResponse.json(
-      { project: updatedProject, message: "Project updated", success: true },
-      { status: 200 },
-    );
+    return json({ project, message: "Project updated", success: true });
   } catch (error) {
-    console.error("Error updating project:", error);
-    return NextResponse.json(
-      { message: "Internal Server Error", success: false },
-      { status: 500 },
-    );
+    console.error("[api/project] update failed", error);
+    return fail("Internal Server Error", 500);
   }
 }

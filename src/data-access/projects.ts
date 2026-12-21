@@ -6,23 +6,26 @@ export const getProjects = async (userId: string) => {
     where: {
       ownerId: userId,
     },
+    orderBy: { createdAt: "desc" },
   });
   return res;
 };
 
-export const getDomainProject = async (domain: string) => {
+export const getDomainProject = async (domain: string, ownerId: string) => {
   const res = await prisma.project.findFirst({
     where: {
       domain,
+      ownerId,
     },
   });
   return res;
 };
 
-export const getDomainAnalytics = async (domain: string) => {
+export const getDomainAnalytics = async (domain: string, ownerId: string) => {
   const res = await prisma.project.findFirst({
     where: {
       domain,
+      ownerId,
     },
     include: {
       analytics: {

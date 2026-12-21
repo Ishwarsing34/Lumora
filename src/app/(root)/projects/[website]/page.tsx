@@ -1,4 +1,5 @@
 import { ProjectProvider } from "@/contexts/project-context";
+import { assertAuthenticated } from "@/lib/session";
 import { getAnalytics } from "@/use-cases/projects";
 import { Suspense } from "react";
 import { Analytics } from "../_components/analytics";
@@ -27,7 +28,8 @@ const WebsiteDetailPage = async ({ params }: Props) => {
 };
 
 const WebsiteDetail = async ({ website }: { website: string }) => {
-  const websiteData = await getAnalytics(website);
+  const user = await assertAuthenticated();
+  const websiteData = await getAnalytics(website, user.id);
   const tabs = [
     { id: "metadata", label: "Metadata" },
     { id: "analytics", label: "Analytics" },

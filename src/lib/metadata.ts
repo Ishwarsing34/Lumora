@@ -1,47 +1,57 @@
-// lib/metadata.js
+import "server-only";
 import * as cheerio from "cheerio";
-import fetch from "node-fetch";
+import { safeFetchText } from "./safe-fetch";
 
-export async function extractMetadata(url: string) {
+export type SiteMetadata = {
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  url: string;
+  favicon: string | null;
+};
+
+const absolute = (value: string | undefined | null, base: string) => {
+  if (!value) return null;
   try {
-    // Fetch the HTML content
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-      },
-    });
+    const u = new URL(value, base);
+    return ["http:", "https:"].includes(u.protocol) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+};
 
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch URL: ${response.status} ${response.statusText}`,
-      );
-    }
+export async function extractMetadata(
+  url: string,
+): Promise<{ data: SiteMetadata | null; error: string | null }> {
+  try {
+    const { text, finalUrl, status } = await safeFetchText(url);
+    if (status >= 400) throw new Error(`Site responded with ${status}`);
 
-    const html = await response.text();
+    const $ = cheerio.load(text);
+    const meta = (sel: string) => $(sel).attr("content")?.trim() || null;
 
-    // Parse HTML with cheerio
-    const $ = cheerio.load(html);
-
-    // Extract metadata
-    const data = {
+    const data: SiteMetadata = {
       title:
-        $("title").text() ||
-        $('meta[property="og:title"]').attr("content") ||
-        null,
+        $("title").first().text().trim() || meta('meta[property="og:title"]'),
       description:
-        $('meta[name="description"]').attr("content") ||
-        $('meta[property="og:description"]').attr("content") ||
-        null,
-      image: $('meta[property="og:image"]').attr("content") || null,
-      url: $('meta[property="og:url"]').attr("content") || url,
-      favicon: $('link[rel="icon"]').attr("href") || null,
+        meta('meta[name="description"]') ||
+        meta('meta[property="og:description"]'),
+      image: absolute(
+        meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]'),
+        finalUrl,
+      ),
+      url: meta('meta[property="og:url"]') || finalUrl,
+      favicon: absolute(
+        $('link[rel="icon"]').attr("href") ||
+          $('link[rel="shortcut icon"]').attr("href") ||
+          $('link[rel="apple-touch-icon"]').attr("href") ||
+          "/favicon.ico",
+        finalUrl,
+      ),
     };
-
     return { data, error: null };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error("Error extracting metadata:", error);
-    return { data: null, error: error.message };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return { data: null, error: message };
   }
 }

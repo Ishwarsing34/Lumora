@@ -1,58 +1,43 @@
-import { auth } from "@/auth";
+import {
+  fail,
+  json,
+  limitOr429,
+  readJson,
+  requireUser,
+  zodFail,
+} from "@/lib/api";
 import prisma from "@/lib/db";
+import { projectInputSchema } from "@/lib/validations";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  const { user, response } = await requireUser();
+  if (!user) return response;
+
+  const limited = await limitOr429("mutation", user.id);
+  if (limited) return limited;
+
+  const parsed = projectInputSchema.safeParse(await readJson(req));
+  if (!parsed.success) return zodFail(parsed.error);
+  const values = parsed.data;
+
   try {
-    const session = await auth();
-
-    if (!session) {
-      return NextResponse.json(
-        { user: null, message: "Unauthorized", success: false },
-        { status: 403 }
-      );
-    }
-
-    const values = await req.json();
-    if (!values.domain || !values.name || !values.description) {
-      return NextResponse.json(
-        { message: "Missing required fields", success: false },
-        { status: 400 }
-      );
-    }
-    const existingProject = await prisma.project.findFirst({
+    const existing = await prisma.project.findUnique({
       where: { domain: values.domain },
+      select: { id: true },
     });
-    if (existingProject) {
-      return NextResponse.json(
-        { message: "Domain already exists", success: false },
-        { status: 400 }
-      );
-    }
+    if (existing) return fail("Domain already exists", 409);
 
     const project = await prisma.project.create({
-      data: {
-        domain: values.domain,
-        name: values.name,
-        description: values.description,
-        owner: { connect: { id: session.user.id } },
-      },
+      data: { ...values, owner: { connect: { id: user.id } } },
     });
 
     revalidateTag("projects");
     revalidatePath("/projects");
 
-    return NextResponse.json(
-      { project, message: "Project created", success: true },
-      { status: 201 }
-    );
+    return json({ project, message: "Project created", success: true }, 201);
   } catch (error) {
-    console.error("Error creating project:", error);
-
-    return NextResponse.json(
-      { message: "Internal Server Error", success: false },
-      { status: 500 }
-    );
+    console.error("[api/project] create failed", error);
+    return fail("Internal Server Error", 500);
   }
 }

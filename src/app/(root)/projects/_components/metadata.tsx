@@ -85,6 +85,7 @@ export const Metadata = ({ domain }: { domain: string }) => {
               <span className="text-[#ffffff9c] text-xs">Opengraph Image</span>
               <Image
                 src={metadata.image}
+                unoptimized
                 width={1200}
                 height={630}
                 alt="OG Image"

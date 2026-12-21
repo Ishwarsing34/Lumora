@@ -16,8 +16,18 @@
     content: params.get("utm_content"),
   };
 
-  // var endpoint = "http://localhost:3000/api/track";
-  var endpoint = "https://analytics-code.vercel.app/api/track";
+  if (!scriptElement || !dataDomain) {
+    console.warn("[weblytics] Missing data-domain attribute on the tracking script.");
+    return;
+  }
+  // Respect Do Not Track / Global Privacy Control
+  if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) {
+    return;
+  }
+  // Send events back to the server that served this script
+  var endpoint =
+    scriptElement.getAttribute("data-api") ||
+    new URL(scriptElement.src).origin + "/api/track";
   var sessionDuration = 30 * 60 * 1000; // 30 minutes
 
   // Visitor identification (anonymous)
@@ -147,7 +157,10 @@
 
     // Using sendBeacon API for more reliable data sending, falling back to XHR
     if (navigator.sendBeacon && !options?.forceXHR) {
-      navigator.sendBeacon(endpoint, JSON.stringify(payload));
+      navigator.sendBeacon(
+        endpoint,
+        new Blob([JSON.stringify(payload)], { type: "text/plain" }),
+      );
       options?.callback?.();
     } else {
       sendRequest(payload, options);

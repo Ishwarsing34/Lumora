@@ -1,38 +1,37 @@
-import { DEFAULT_LOGIN_REDIRECT, PUBLIC_ROUTES, AUTH_ROUTES } from "@/routes";
+import { authConfig } from "@/auth.config";
+import { AUTH_ROUTES, DEFAULT_LOGIN_REDIRECT, isPublicRoute } from "@/routes";
+import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default auth((req: any) => {
+const { auth } = NextAuth(authConfig);
+
+export default auth((req) => {
   const { nextUrl } = req;
-
   const isAuthenticated = !!req.auth;
+  const path = nextUrl.pathname;
 
-  if (
-    nextUrl.pathname === "/api/track" ||
-    nextUrl.pathname === "/tracking-script.js"
-  ) {
-    console.log("Passed");
+  // API routes enforce their own auth; public pages are always reachable
+  if (path.startsWith("/api") || isPublicRoute(path)) {
     return NextResponse.next();
   }
 
-  console.log("isAuthenticated", isAuthenticated);
-
-  const isAuthRoute = AUTH_ROUTES.includes(nextUrl.pathname);
-  if (
-    nextUrl.pathname.startsWith("/api") ||
-    PUBLIC_ROUTES.includes(nextUrl.pathname)
-  ) {
-    return NextResponse.next(); // Allow the request to proceed
+  const isAuthRoute = AUTH_ROUTES.includes(path);
+  if (isAuthRoute) {
+    return isAuthenticated
+      ? NextResponse.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl))
+      : NextResponse.next();
   }
 
-  if (isAuthRoute && isAuthenticated)
-    return NextResponse.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
+  if (!isAuthenticated) {
+    const url = new URL("/signin", nextUrl);
+    url.searchParams.set("callbackUrl", path + nextUrl.search);
+    return NextResponse.redirect(url);
+  }
 
-  if (!isAuthenticated && !isAuthRoute)
-    return NextResponse.redirect(new URL("/signin", nextUrl));
+  return NextResponse.next();
 });
 
 export const config = {
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
+  // Skip static files, Next internals and the public tracking endpoints
+  matcher: ["/((?!_next|api/track|.*\\.[\\w]+$).*)"],
 };

@@ -1,86 +1,53 @@
-import { auth } from "@/auth";
+import {
+  fail,
+  json,
+  limitOr429,
+  readJson,
+  requireUser,
+  zodFail,
+} from "@/lib/api";
 import prisma from "@/lib/db";
+import { bugReportSchema } from "@/lib/validations";
 import { revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  const { user, response } = await requireUser();
+  if (!user) return response;
+
+  const limited = await limitOr429("mutation", user.id);
+  if (limited) return limited;
+
+  const parsed = bugReportSchema.safeParse(await readJson(req));
+  if (!parsed.success) return zodFail(parsed.error);
+
   try {
-    const session = await auth();
-
-    if (!session) {
-      return NextResponse.json(
-        { message: "Unauthorized", success: false },
-        { status: 403 },
-      );
-    }
-
-    const { title, description } = await req.json();
-
-    if (!title || !description) {
-      return NextResponse.json(
-        { message: "Title and description are required", success: false },
-        { status: 400 },
-      );
-    }
-
     const bugReport = await prisma.bugReport.create({
-      data: {
-        title,
-        description,
-        ownerId: session.user.id,
-      },
+      data: { ...parsed.data, ownerId: user.id },
     });
     revalidatePath("/settings");
-
-    return NextResponse.json(
-      { bugReport, message: "Bug report created successfully", success: true },
-      { status: 201 },
+    return json(
+      { bugReport, message: "Bug report submitted", success: true },
+      201,
     );
   } catch (error) {
-    console.error("Error creating bug report:", error);
-    return NextResponse.json(
-      { message: "Internal Server Error", success: false, error },
-      { status: 500 },
-    );
+    console.error("[api/bug-report] create failed", error);
+    return fail("Internal Server Error", 500);
   }
 }
 
 export async function GET() {
+  const { user, response } = await requireUser();
+  if (!user) return response;
+
   try {
-    const session = await auth();
-
-    if (!session) {
-      return NextResponse.json(
-        { message: "Unauthorized", success: false },
-        { status: 403 },
-      );
-    }
-
     const bugReports = await prisma.bugReport.findMany({
-      where: {
-        ownerId: session.user.id,
-        status: {
-          not: "inReview",
-        },
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
+      where: { ownerId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 100,
     });
-
-    return NextResponse.json(
-      {
-        bugReports,
-        message: "Bug reports fetched successfully",
-        success: true,
-      },
-      { status: 200 },
-    );
+    return json({ bugReports, success: true });
   } catch (error) {
-    console.error("Error fetching bug reports:", error);
-    return NextResponse.json(
-      { message: "Internal Server Error", success: false },
-      { status: 500 },
-    );
+    console.error("[api/bug-report] fetch failed", error);
+    return fail("Internal Server Error", 500);
   }
 }

@@ -27,12 +27,15 @@ export const getAllProjects = async (id: string | undefined) => {
     return [];
   }
 };
-export const getProjectByDomain = async (domain: string | null) => {
+export const getProjectByDomain = async (
+  domain: string | null,
+  userId: string,
+) => {
   if (!domain) {
     return null;
   }
   try {
-    const res = await getDomainProject(domain);
+    const res = await getDomainProject(domain, userId);
     return res;
   } catch (error) {
     console.error(`Error fetching project for domain ${domain}:`, error);
@@ -40,12 +43,12 @@ export const getProjectByDomain = async (domain: string | null) => {
   }
 };
 
-export const getAnalytics = async (domain: string | null) => {
+export const getAnalytics = async (domain: string | null, userId: string) => {
   if (!domain) {
     return null;
   }
   try {
-    const res = await getDomainAnalytics(domain);
+    const res = await getDomainAnalytics(domain, userId);
     return res;
   } catch (error) {
     console.error(`Error fetching analytics for domain ${domain}:`, error);

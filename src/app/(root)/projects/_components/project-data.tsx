@@ -19,7 +19,8 @@ export const ProjectData = ({ website, websiteData }: Props) => {
     <div className="flex flex-col items-start mt-2 py-2 border-[#383b4183] border-b">
       {favIcon && favIcon !== "" ? (
         <Image
-          src={`https://${website}/${favIcon}`}
+          src={favIcon}
+          unoptimized
           alt="favicon"
           width={24}
           height={24}
@@ -31,6 +32,8 @@ export const ProjectData = ({ website, websiteData }: Props) => {
       <h3 className="font-medium text-white text-2xl">{websiteData?.name}</h3>
       <Link
         href={`https://${website}`}
+        target="_blank"
+        rel="noopener noreferrer"
         className="flex items-center gap-1 font-medium text-[#62bdcf] text-sm"
       >
         {website} <SquareArrowOutUpRight size={9} />

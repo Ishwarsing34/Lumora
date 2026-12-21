@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     "analytics dashboard, business intelligence, data visualization, performance metrics, KPI tracking, real-time analytics, business insights, reporting tools, data analysis",
 };
 
+// Dogfooding: track this app with itself when NEXT_PUBLIC_SELF_TRACK_DOMAIN is set
+const selfTrackDomain = process.env.NEXT_PUBLIC_SELF_TRACK_DOMAIN;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -31,11 +34,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <Script
-        defer
-        data-domain="analytics-code.vercel.app"
-        src="https://analytics-code.vercel.app/tracking-script.js"
-      />
+      {selfTrackDomain && (
+        <Script defer data-domain={selfTrackDomain} src="/tracking-script.js" />
+      )}
       <body
         className={`${geistSans.variable} ${geistMono.variable} a antialiased`}
       >

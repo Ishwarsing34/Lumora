@@ -27,11 +27,18 @@ export function CodeDisplay({ html }: { html: string }) {
   );
 }
 
+export const APP_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (typeof window !== "undefined"
+    ? window.location.origin
+    : "http://localhost:3000")
+).replace(/\/$/, "");
+
 export const nextJsScript = `import Script from "next/script";
 <Script
   defer
   data-domain="your-domain.com" // Replace with your domain
-  src="https://analytics-code.vercel.app/tracking-script.js"
+  src="${APP_URL}/tracking-script.js"
 />`;
 
 export async function ReactJsScript() {
@@ -44,4 +51,4 @@ export async function ReactJsScript() {
 }
 
 export const reactJsScript = `<script defer data-domain="your-website.com" 
-src="https://monitoryour.website/tracking-script.js"></script>`;
+src="${APP_URL}/tracking-script.js"></script>`;

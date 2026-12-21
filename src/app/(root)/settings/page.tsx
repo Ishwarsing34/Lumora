@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { Suspense } from "react";
 import AllLogs from "./_components/all-logs";
 import { AnimatedTabs } from "./_components/animated-tab";
