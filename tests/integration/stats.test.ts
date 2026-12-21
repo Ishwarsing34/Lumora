@@ -65,7 +65,26 @@ describe("stats queries (seeded data)", () => {
   });
 
   it("live, events, scroll, performance, goals, sparklines", async () => {
-    expect((await getLiveVisitors(projectId)).visitors).toBeGreaterThan(0);
+    // seeded "live" traffic ages out after 5 minutes, so add a fresh visit
+    const fresh = await prisma.event.create({
+      data: {
+        projectId,
+        type: "pageview",
+        path: "/vitest-live",
+        visitorHash: "vitest-live",
+        sessionId: "vitest-live",
+        source: "Direct",
+        country: "US",
+        device: "DESKTOP",
+        os: "Linux",
+        browser: "Chrome",
+      },
+    });
+    try {
+      expect((await getLiveVisitors(projectId)).visitors).toBeGreaterThan(0);
+    } finally {
+      await prisma.event.delete({ where: { id: fresh.id } });
+    }
     expect((await getCustomEvents(projectId, range)).length).toBeGreaterThan(0);
     const scroll = await getScrollDepth(projectId, range);
     expect(scroll.map((s) => s.depth)).toEqual([25, 50, 75, 90]);

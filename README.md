@@ -238,33 +238,54 @@ curl -H "Authorization: Bearer lm_xxxxxxxx" \
 
 ## Scripts
 
-| Command                     | What it does                                                      |
-| --------------------------- | ----------------------------------------------------------------- |
-| `pnpm dev`                  | Start the dev server                                              |
-| `pnpm build` / `pnpm start` | Production build / serve                                          |
-| `pnpm typecheck`            | `tsc --noEmit`                                                    |
-| `pnpm lint`                 | ESLint (Next + TypeScript rules)                                  |
-| `pnpm test`                 | Vitest unit + integration tests (integration needs the seeded DB) |
-| `pnpm db:up`                | Start Postgres in Docker                                          |
-| `pnpm db:migrate`           | Apply Prisma migrations                                           |
-| `pnpm db:seed`              | Load demo data                                                    |
-| `pnpm db:studio`            | Browse the database in Prisma Studio                              |
-| `pnpm diagram`              | Regenerate `docs/architecture.excalidraw`                         |
-| `pnpm format`               | Prettier                                                          |
+| Command                     | What it does                                                         |
+| --------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                  | Start the dev server                                                 |
+| `pnpm build` / `pnpm start` | Production build / serve                                             |
+| `pnpm typecheck`            | `tsc --noEmit`                                                       |
+| `pnpm lint`                 | ESLint (Next + TypeScript rules)                                     |
+| `pnpm test`                 | Vitest unit + integration tests (integration needs the seeded DB)    |
+| `pnpm test:unit`            | Unit tests only (no database needed)                                 |
+| `pnpm test:e2e`             | Playwright end-to-end tests against a running server                 |
+| `pnpm docker:up`            | Build and run the full stack (Postgres + migrations + app) in Docker |
+| `pnpm db:up`                | Start Postgres in Docker                                             |
+| `pnpm db:migrate`           | Apply Prisma migrations                                              |
+| `pnpm db:seed`              | Load demo data                                                       |
+| `pnpm db:studio`            | Browse the database in Prisma Studio                                 |
+| `pnpm diagram`              | Regenerate `docs/architecture.excalidraw`                            |
+| `pnpm format`               | Prettier                                                             |
 
 ## Testing
 
 ```bash
 pnpm db:up && pnpm db:migrate && pnpm db:seed   # once
-pnpm test
+pnpm test                                       # unit + integration (Vitest)
+
+pnpm build && pnpm start                        # in one terminal
+pnpm test:e2e                                   # in another (Playwright)
 ```
 
-- `tests/unit` covers domain normalisation, hostname matching, the SSRF private-IP guard, user-agent parsing, the bot filter, visitor hashing and date ranges.
-- `tests/integration` runs the stats layer against the seeded database.
+| Suite       | Location            | What it covers                                                                                                                                                                                                                                                             |
+| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit        | `tests/unit`        | Domain normalisation, hostname matching, the SSRF private-IP guard, user-agent parsing, the bot filter, visitor hashing and date ranges                                                                                                                                    |
+| Integration | `tests/integration` | The stats layer (summary, time series, breakdowns, live, events, performance) against the seeded database                                                                                                                                                                  |
+| End-to-end  | `tests/e2e`         | Public pages and `/demo`, auth redirects, security headers, tracking ingestion (valid, spoofed, bot, malformed), dashboard tabs and date ranges, the command palette, project CRUD, settings (theme and API keys with the `/api/v1/stats` round trip), and CSV/JSON export |
+
+- Production builds have no demo login, so the E2E suite signs in by minting a session cookie with `AUTH_SECRET` (see `tests/e2e/fixtures.ts`).
+- To have Playwright start the server itself, set `E2E_START_SERVER=1`. To test another URL, set `E2E_BASE_URL`.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs three jobs on every push and pull request:
+
+1. **quality:** typecheck, lint and unit tests.
+2. **e2e:** a Postgres 16 service, migrations, a 60-day seed, integration tests, a production build, then the Playwright suite. The HTML report is uploaded if anything fails.
+3. **docker:** builds the runner image with layer caching and smoke-tests that the container boots and its health check reports the database.
 
 ## Project structure
 
 ```
+├─ .github/workflows/        ci.yml
 ├─ docs/                     architecture.excalidraw, screenshots
 ├─ prisma/                   schema.prisma, migrations/, seed.ts
 ├─ public/                   logo.svg, tracking-script.js
@@ -286,7 +307,7 @@ pnpm test
 │  ├─ lib/                   env, api helpers, validation, rate limit, safe fetch, visitor hash, geo
 │  ├─ config/                site.ts (branding), nav, FAQ, features
 │  ├─ auth.ts / auth.config.ts / middleware.ts
-└─ tests/                    unit/, integration/
+└─ tests/                    unit/, integration/, e2e/
 ```
 
 **Rebranding:** the product name lives in [`src/config/site.ts`](src/config/site.ts) and the logo in `public/logo.svg` (also `src/app/icon.svg`).
@@ -315,6 +336,31 @@ pnpm test
 3. Set the build command to `prisma migrate deploy && next build`.
 4. Add `https://<your-domain>/api/auth/callback/google` to your Google OAuth redirect URIs.
 
+### Docker
+
+A multi-stage `Dockerfile` (`deps → builder → migrator → runner`) produces a small, non-root image from Next.js's standalone output. The image has a built-in `HEALTHCHECK`.
+
+**Full stack on one machine** (Postgres, one-shot migrations, then the app on <http://localhost:3000>):
+
+```bash
+# AUTH_SECRET must be set, in your shell or in .env (compose reads it)
+pnpm docker:up            # docker compose --profile app up --build -d
+pnpm db:seed              # optional demo data (compose Postgres is on localhost:5439)
+```
+
+**Image only** (bring your own database):
+
+```bash
+docker build -t lumora --build-arg NEXT_PUBLIC_APP_URL=https://analytics.example.com .
+docker build -t lumora-migrate --target migrator .
+docker run --rm -e DATABASE_URL=... lumora-migrate          # apply migrations
+docker run -d -p 3000:3000 \
+  -e DATABASE_URL=... -e AUTH_SECRET=... -e AUTH_URL=https://analytics.example.com \
+  -e AUTH_TRUST_HOST=true -e AUTH_GOOGLE_ID=... -e AUTH_GOOGLE_SECRET=... lumora
+```
+
+`NEXT_PUBLIC_*` values are compiled into the client bundle, so pass them as `--build-arg`. All secrets are runtime `-e` variables and are never baked into the image.
+
 ### Any Node host
 
 ```bash
@@ -325,7 +371,9 @@ cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
 node .next/standalone/server.js
 ```
 
-`GET /api/health` reports database connectivity for uptime checks.
+`GET /api/health` returns `200 {"status":"ok"}`, or `503` when the database is unreachable. Use it for uptime checks.
+
+A production server refuses to start without `AUTH_SECRET`, so a misconfigured deploy fails fast instead of signing sessions with nothing.
 
 ## Troubleshooting
 

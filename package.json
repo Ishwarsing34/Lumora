@@ -18,7 +18,10 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "diagram": "node scripts/gen-architecture.mjs"
+    "diagram": "node scripts/gen-architecture.mjs",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "docker:up": "docker compose --profile app up --build -d"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [

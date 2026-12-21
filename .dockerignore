@@ -1,0 +1,32 @@
+# deps & build output (rebuilt inside the image)
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+
+# secrets & local env — supply these at runtime instead
+.env
+.env.*
+!.env.example
+
+# tests, reports, tooling
+playwright-report
+test-results
+tests
+.husky
+.vscode
+.idea
+.github
+.claude
+
+# docs & VCS
+.git
+.gitignore
+docs
+*.md
+!README.md
+UPGRADE_PLAN.md
+Dockerfile
+.dockerignore
+docker-compose*.yml
