@@ -6,20 +6,20 @@ import { motion, useReducedMotion } from "framer-motion";
 const STEPS = [
   {
     n: "01",
-    title: "Add your site",
-    body: "Create a project with your domain. It takes about ten seconds.",
+    title: "Tell us your website address",
+    body: "Sign in with Google and type in your address. That's it for this step.",
     color: "text-aurora-violet border-aurora-violet/50",
   },
   {
     n: "02",
-    title: "Paste one script tag",
-    body: "Drop a single sub-1KB snippet into your <head>. No config, no cookies.",
+    title: "Copy one line into your website",
+    body: "Lumora gives you the exact line to paste. Not technical? Send it to whoever looks after your website.",
     color: "text-aurora-aqua border-aurora-aqua/50",
   },
   {
     n: "03",
-    title: "Watch insights stream in",
-    body: "Pageviews, sources, goals and vitals appear live as visitors arrive.",
+    title: "Open your dashboard",
+    body: "Your visitors start showing up straight away, and the page updates as they arrive.",
     color: "text-aurora-coral border-aurora-coral/50",
   },
 ];
@@ -30,24 +30,24 @@ const HowItWorks = () => {
     <section
       id="how-it-works"
       aria-labelledby="how-heading"
-      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-20 lg:px-20 lg:py-28"
+      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-14 lg:px-20 lg:py-20"
     >
       <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-aurora-coral">
-          How it works
+        <p className="text-sm font-semibold text-aurora-coral">
+          Getting started
         </p>
         <h2
           id="how-heading"
           className="text-4xl font-bold tracking-tight sm:text-5xl"
         >
-          Live in{" "}
+          Set up in{" "}
           <span className="text-aurora pr-1 font-serif font-normal italic">
             three steps
           </span>
         </h2>
       </Reveal>
 
-      <div className="mt-14 grid items-center gap-10 lg:grid-cols-2">
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-2">
         <div className="relative">
           <motion.div
             aria-hidden
@@ -84,7 +84,7 @@ const HowItWorks = () => {
               <span className="size-2.5 rounded-full bg-aurora-amber/80" />
               <span className="size-2.5 rounded-full bg-aurora-lime/80" />
               <span className="ml-3 font-mono text-xs text-muted-foreground">
-                index.html
+                The one line you copy
               </span>
             </div>
             <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed">

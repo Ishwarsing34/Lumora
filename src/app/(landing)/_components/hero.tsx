@@ -2,31 +2,24 @@
 
 import { AuroraBackground, LiveDot } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import Marquee from "@/components/ui/marquee";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { LivePreview } from "./live-preview";
 
 const WORDS: { text: string; accent?: boolean }[] = [
-  { text: "Analytics" },
-  { text: "that" },
-  { text: "respect" },
-  { text: "everyone.", accent: true },
+  { text: "See" },
+  { text: "what" },
+  { text: "happens" },
+  { text: "on" },
+  { text: "your" },
+  { text: "website.", accent: true },
 ];
+
+const PROMISES = ["Free to use", "No tech skills needed", "Private by design"];
 
 const Hero = () => {
   const reduce = useReducedMotion();
-  const stack = [
-    "Next.js 15",
-    "React 19",
-    "TypeScript",
-    "Prisma",
-    "PostgreSQL",
-    "Tailwind",
-    "Framer Motion",
-    "Docker",
-  ];
 
   return (
     <section
@@ -42,8 +35,7 @@ const Hero = () => {
             transition={{ duration: 0.6 }}
             className="glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
           >
-            <LiveDot />
-            Cookieless · Open source · Real-time
+            <LiveDot />A simple visitor dashboard for any website
           </motion.div>
 
           <h1
@@ -79,8 +71,8 @@ const Hero = () => {
             transition={{ duration: 0.6, delay: 0.7 }}
             className="max-w-xl text-base text-muted-foreground sm:text-lg"
           >
-            Real-time, cookieless web analytics you fully own. Know what your
-            visitors love — without tracking who they are.
+            Lumora shows you how many people come to your website, how they
+            found it and what they like. One clear page, no confusing reports.
           </motion.p>
 
           <motion.div
@@ -91,11 +83,11 @@ const Hero = () => {
           >
             <Button asChild variant="aurora" size="lg" className="h-12 px-7">
               <Link href="/projects">
-                Start tracking free <ArrowRight />
+                Start for free <ArrowRight />
               </Link>
             </Button>
             <Button asChild variant="glass" size="lg" className="h-12 px-7">
-              <Link href="/demo">Live demo</Link>
+              <Link href="/demo">See a live demo</Link>
             </Button>
           </motion.div>
 
@@ -103,23 +95,13 @@ const Hero = () => {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 1.1 }}
-            className="flex w-full flex-col gap-2 pt-4"
+            className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
           >
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              Built with modern tech
-            </p>
-            <div className="relative w-full max-w-md overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
-              <Marquee className="select-none py-1 [--duration:28s] [--gap:0.75rem]">
-                {stack.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full border border-border/70 bg-card/40 px-3 py-1 font-mono text-xs text-muted-foreground backdrop-blur"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </Marquee>
-            </div>
+            {PROMISES.map((p) => (
+              <span key={p} className="flex items-center gap-2">
+                <Check className="size-4 text-aurora-lime" /> {p}
+              </span>
+            ))}
           </motion.div>
         </div>
 

@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 const links: { name: string; href: string }[] = [
-  { name: "Features", href: "#features" },
-  { name: "How it works", href: "#how-it-works" },
+  { name: "What it does", href: "#what-it-does" },
+  { name: "How to start", href: "#how-it-works" },
+  { name: "Privacy", href: "#privacy" },
   { name: "FAQ", href: "#faq" },
   { name: "Sign in", href: "/signin" },
   ...(siteConfig.sourceUrl
@@ -23,7 +24,8 @@ const Footer = () => {
               <span className="text-lg font-bold tracking-tight">Lumora</span>
             </Link>
             <p className="mt-3 text-sm text-muted-foreground">
-              Simple, cookieless, open-source web analytics you fully own.
+              See how many people visit your website, how they found it and what
+              they like.
             </p>
           </div>
           <nav aria-label="Footer">

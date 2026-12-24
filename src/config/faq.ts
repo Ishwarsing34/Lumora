@@ -5,14 +5,29 @@ export type FAQItem = {
 
 export const FAQS: FAQItem[] = [
   {
-    question: "Is Lumora GDPR-friendly? Do I need a cookie banner?",
+    question: "What is Lumora, in one sentence?",
     answer:
-      "Lumora sets no cookies and stores no personal data. Visitors are counted with a daily-rotating, salted hash of non-identifying request data, so there is nothing to consent to and no banner to show.",
+      "It's a page that shows you how many people visit your website, how they found it and what they looked at.",
+  },
+  {
+    question: "Do I need to be technical to use it?",
+    answer:
+      "No. The dashboard is made to be read by anyone. The only technical part is pasting one line into your website, and whoever built your site can do that for you.",
+  },
+  {
+    question: "Will it slow down my website?",
+    answer:
+      "You shouldn't notice it. The script is about 3.5 KB when it's sent, smaller than most icons, and it loads in the background after your page.",
+  },
+  {
+    question: "Do I need a cookie banner for it?",
+    answer:
+      "Lumora sets no cookies on your website and doesn't store names, emails or IP addresses. Rules differ from country to country, and other tools on your site may still need a banner, so check what applies to you.",
   },
   {
     question: "How do you count visitors without cookies?",
     answer:
-      "Each visit is reduced to a one-way hash that changes every day. We can tell that two pageviews came from the same browser today, but we can never identify who it was or follow them across days or sites.",
+      "Each visitor gets a scrambled code that changes every day. Lumora can tell that two page views came from the same browser today, but not who it was, and it can't follow them to the next day or to other sites.",
   },
   {
     question: "Does it work with single-page apps?",

@@ -12,11 +12,11 @@ const FAQ = () => {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-20 lg:px-20 lg:py-28"
+      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-14 lg:px-20 lg:py-20"
     >
       <Reveal className="flex flex-col items-center gap-4 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-aurora-violet">
-          FAQ
+        <p className="text-sm font-semibold text-aurora-violet">
+          Common questions
         </p>
         <h2
           id="faq-heading"
@@ -28,8 +28,7 @@ const FAQ = () => {
           </span>
         </h2>
         <p className="max-w-xl text-muted-foreground">
-          Everything you need to know about privacy, tracking and running Lumora
-          yourself.
+          Simple answers first. The technical ones are at the end.
         </p>
       </Reveal>
 

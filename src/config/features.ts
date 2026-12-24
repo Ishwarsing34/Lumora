@@ -14,48 +14,48 @@ export interface FeaturesItem {
 export const Features: FeaturesItem[] = [
   {
     key: "realtime",
-    title: "Real-time visitors",
+    title: "See visitors live",
     description:
-      "Watch people land, browse and leave as it happens. No refresh, no waiting for tomorrow's report.",
+      "Watch people arrive and look around your website as it happens. No waiting for tomorrow's report.",
     hue: "var(--aurora-lime)",
     span: "lg:col-span-4 lg:row-span-1",
   },
   {
     key: "goals",
-    title: "Goals & conversions",
+    title: "Track what matters",
     description:
-      "Turn any event or page into a goal and see exactly which sources convert.",
+      "Pick a goal, like a sign-up or an order, and see how many visitors get there and where they came from.",
     hue: "var(--aurora-violet)",
     span: "lg:col-span-2 lg:row-span-2",
   },
   {
     key: "performance",
-    title: "Web Vitals",
-    description: "LCP, CLS and INP from real users, not lab guesses.",
+    title: "Is my site fast?",
+    description: "See how quickly your pages load for real visitors.",
     hue: "var(--aurora-aqua)",
     span: "lg:col-span-2",
   },
   {
     key: "engagement",
-    title: "Engagement",
+    title: "Do people read it?",
     description:
-      "Scroll depth and outbound clicks reveal what truly gets read.",
+      "See how far down the page people get and which links they click.",
     hue: "var(--aurora-amber)",
     span: "lg:col-span-2",
   },
   {
     key: "privacy",
-    title: "Privacy-first by design",
+    title: "Respects your visitors",
     description:
-      "Cookieless daily hashing. No IPs stored, no fingerprints, no consent banners.",
+      "Visitors are counted, never identified. Lumora itself uses no tracking cookies.",
     hue: "var(--aurora-coral)",
     span: "lg:col-span-3",
   },
   {
     key: "share",
-    title: "Share & export",
+    title: "Easy to share",
     description:
-      "Public dashboard links, CSV export and a clean API for your own tooling.",
+      "Send a link to your team or client, or download your numbers as a spreadsheet.",
     hue: "var(--aurora-aqua)",
     span: "lg:col-span-3",
   },

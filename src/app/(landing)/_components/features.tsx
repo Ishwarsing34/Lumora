@@ -41,9 +41,9 @@ function Realtime() {
 
 function Goals() {
   const steps = [
-    { label: "Visit", pct: 100 },
-    { label: "Signup", pct: 62 },
-    { label: "Upgrade", pct: 24 },
+    { label: "Visited", pct: 100 },
+    { label: "Signed up", pct: 62 },
+    { label: "Bought", pct: 24 },
   ];
   return (
     <div className="space-y-3" aria-hidden>
@@ -71,9 +71,9 @@ function Goals() {
 
 function Vitals() {
   const items = [
-    { k: "LCP", v: "1.4s", c: "text-aurora-lime" },
-    { k: "CLS", v: "0.02", c: "text-aurora-lime" },
-    { k: "INP", v: "96ms", c: "text-aurora-aqua" },
+    { k: "Loads in", v: "1.4s", c: "text-aurora-lime" },
+    { k: "Layout", v: "Steady", c: "text-aurora-lime" },
+    { k: "Taps", v: "Instant", c: "text-aurora-aqua" },
   ];
   return (
     <div className="flex gap-2" aria-hidden>
@@ -82,7 +82,7 @@ function Vitals() {
           key={m.k}
           className="flex-1 rounded-xl border border-border/60 bg-background/40 px-2 py-2 text-center"
         >
-          <p className="font-mono text-[10px] text-muted-foreground">{m.k}</p>
+          <p className="text-xs text-muted-foreground">{m.k}</p>
           <p className={cn("font-mono text-sm font-semibold", m.c)}>{m.v}</p>
         </div>
       ))}
@@ -120,7 +120,7 @@ function Engagement() {
         <p className="font-mono text-xl font-semibold text-aurora-amber">
           <CountUp value={72} />%
         </p>
-        <p className="text-xs text-muted-foreground">avg. scroll depth</p>
+        <p className="text-xs text-muted-foreground">of the page is read</p>
       </div>
     </div>
   );
@@ -130,11 +130,11 @@ function Privacy() {
   return (
     <div className="flex items-center gap-3 font-mono text-xs" aria-hidden>
       <span className="rounded-lg border border-border/60 bg-background/40 px-2 py-1.5 text-muted-foreground">
-        203.0.113.42
+        A visitor
       </span>
       <span className="text-aurora-coral">→</span>
       <span className="flex items-center gap-1.5 rounded-lg bg-aurora-coral/15 px-2 py-1.5 text-aurora-coral">
-        <Lock className="size-3" /> 9f3a…c71e
+        <Lock className="size-3" /> Anonymous
       </span>
     </div>
   );
@@ -144,13 +144,13 @@ function Share() {
   return (
     <div className="flex flex-wrap gap-2 font-mono text-xs" aria-hidden>
       <span className="rounded-full bg-aurora-aqua/15 px-3 py-1 text-aurora-aqua">
-        share link
+        Share a link
       </span>
       <span className="rounded-full bg-aurora-violet/15 px-3 py-1 text-aurora-violet">
-        export.csv
+        Open in Excel
       </span>
       <span className="rounded-full bg-aurora-lime/15 px-3 py-1 text-aurora-lime">
-        GET /api/stats
+        Connect your tools
       </span>
     </div>
   );
@@ -170,24 +170,21 @@ const Perks = () => {
     <section
       id="features"
       aria-labelledby="features-heading"
-      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-20 lg:px-20 lg:py-28"
+      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-14 lg:px-20 lg:py-20"
     >
       <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-aurora-aqua">
-          Features
-        </p>
+        <p className="text-sm font-semibold text-aurora-aqua">What you get</p>
         <h2
           id="features-heading"
           className="text-4xl font-bold tracking-tight sm:text-5xl"
         >
           Everything you need,{" "}
-          <span className="text-aurora pr-1 font-serif font-normal italic">
+          <span className="text-aurora inline-block pr-1 font-serif font-normal italic">
             nothing you don&apos;t
           </span>
         </h2>
         <p className="text-muted-foreground">
-          A focused toolkit for understanding your audience, built to be fast,
-          private and a pleasure to use.
+          Six things you&apos;ll use, explained in words you already know.
         </p>
       </Reveal>
 

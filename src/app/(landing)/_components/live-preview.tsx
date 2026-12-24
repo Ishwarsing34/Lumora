@@ -41,7 +41,7 @@ const KPIS = [
     chip: "bg-aurora-aqua/15 text-aurora-aqua",
   },
   {
-    label: "Pageviews",
+    label: "Pages viewed",
     value: 38210,
     change: "+8.1%",
     up: true,
@@ -49,7 +49,7 @@ const KPIS = [
     chip: "bg-aurora-violet/15 text-aurora-violet",
   },
   {
-    label: "Bounce rate",
+    label: "Left quickly",
     value: 38.2,
     change: "-3.2%",
     up: false,
@@ -60,10 +60,10 @@ const KPIS = [
 ];
 
 const PAGES = [
-  { path: "/", pct: 92, hue: "bg-aurora-violet" },
-  { path: "/pricing", pct: 64, hue: "bg-aurora-aqua" },
-  { path: "/blog/launch", pct: 41, hue: "bg-aurora-coral" },
-  { path: "/docs", pct: 27, hue: "bg-aurora-amber" },
+  { path: "Home", pct: 92, hue: "bg-aurora-violet" },
+  { path: "Prices", pct: 64, hue: "bg-aurora-aqua" },
+  { path: "Our story", pct: 41, hue: "bg-aurora-coral" },
+  { path: "Contact us", pct: 27, hue: "bg-aurora-amber" },
 ];
 
 export function LivePreview({ className }: { className?: string }) {
@@ -108,27 +108,29 @@ export function LivePreview({ className }: { className?: string }) {
       onMouseLeave={onLeave}
       className={cn("relative [perspective:1200px]", className)}
       role="img"
-      aria-label="Preview of the Lumora dashboard showing visitors, pageviews, bounce rate, a traffic chart and top pages"
+      aria-label="Preview of the Lumora dashboard showing visitors, pages viewed, how many left quickly, a visitor chart and the most popular pages"
     >
       {/* floating chips */}
       <div
         aria-hidden
-        className="glass absolute -left-3 top-8 z-20 hidden animate-float items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg sm:flex"
+        className="glass absolute -left-3 -top-4 z-20 hidden animate-float items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg sm:flex"
       >
-        <span>🇮🇳</span> New visitor from Mumbai
+        <span className="size-1.5 rounded-full bg-aurora-aqua" /> New visitor
+        from India
       </div>
       <div
         aria-hidden
         className="glass absolute -right-2 top-1/2 z-20 hidden animate-float items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg [animation-delay:-2s] sm:flex"
       >
-        <span className="size-1.5 rounded-full bg-aurora-violet" /> Goal: Signup
+        <span className="size-1.5 rounded-full bg-aurora-violet" /> New sign-up
         <b className="font-mono text-aurora-lime">+1</b>
       </div>
       <div
         aria-hidden
         className="glass absolute -bottom-4 left-10 z-20 hidden animate-float items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg [animation-delay:-4s] sm:flex"
       >
-        <span>🇩🇪</span> Berlin · /pricing
+        <span className="size-1.5 rounded-full bg-aurora-coral" /> Someone in
+        Germany is reading Prices
       </div>
 
       <motion.div
@@ -246,7 +248,7 @@ export function LivePreview({ className }: { className?: string }) {
         <ul className="mt-3 space-y-2 rounded-2xl border border-border/60 bg-background/40 p-3">
           {PAGES.map((p, i) => (
             <li key={p.path} className="flex items-center gap-3 text-xs">
-              <span className="w-24 truncate font-mono text-muted-foreground">
+              <span className="w-24 truncate text-muted-foreground">
                 {p.path}
               </span>
               <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">

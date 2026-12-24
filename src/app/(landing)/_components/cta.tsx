@@ -11,21 +11,26 @@ const CTA = () => {
           <AuroraBackground intensity={0.9} />
           <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center gap-6">
             <h2 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Ready to see your{" "}
+              Ready to meet your{" "}
               <span className="text-aurora pr-1 font-serif font-normal italic">
-                audience
+                visitors
               </span>
               ?
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              Set up in under a minute. Free, open source and privacy-first — no
-              credit card, no cookies, no catch.
+              It&apos;s free, and you only need a website and a Google account.
+              Want to look around first? The live demo needs no sign-up.
             </p>
-            <Button asChild variant="aurora" size="lg" className="h-12 px-8">
-              <Link href="/projects">
-                Start tracking free <ArrowRight />
-              </Link>
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="aurora" size="lg" className="h-12 px-8">
+                <Link href="/projects">
+                  Start for free <ArrowRight />
+                </Link>
+              </Button>
+              <Button asChild variant="glass" size="lg" className="h-12 px-8">
+                <Link href="/demo">Look around the demo</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </Reveal>
