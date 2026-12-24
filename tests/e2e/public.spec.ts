@@ -45,6 +45,15 @@ test.describe("public pages", () => {
     await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   });
 
+  test("a broken Google callback lands on a sign-in page you can retry", async ({
+    page,
+  }) => {
+    await page.goto("/api/auth/callback/google?code=stale");
+    await expect(page).toHaveURL(/\/signin\?error=/);
+    await expect(page.getByText("Please try again")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
+  });
+
   test("unauthenticated /projects redirects to sign-in", async ({ page }) => {
     await page.goto("/projects");
     await expect(page).toHaveURL(/\/signin\?callbackUrl=%2Fprojects/);

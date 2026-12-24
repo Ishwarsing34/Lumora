@@ -9,7 +9,8 @@ import Google from "next-auth/providers/google";
 export const authConfig = {
   providers: [Google],
   session: { strategy: "jwt" },
-  pages: { signIn: "/signin" },
+  // errors land on /signin too, so a failed attempt can simply be retried
+  pages: { signIn: "/signin", error: "/signin" },
   trustHost: true,
   callbacks: {
     async jwt({ token, user }) {

@@ -1,4 +1,5 @@
 import { authConfig } from "@/auth.config";
+import { canonicalRedirect } from "@/lib/auth-flow";
 import { AUTH_ROUTES, DEFAULT_LOGIN_REDIRECT, isPublicRoute } from "@/routes";
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
@@ -9,6 +10,17 @@ export default auth((req) => {
   const { nextUrl } = req;
   const isAuthenticated = !!req.auth;
   const path = nextUrl.pathname;
+
+  if (!path.startsWith("/api")) {
+    // read the Host header: nextUrl is already rewritten to AUTH_URL
+    const canonical = canonicalRedirect({
+      host: req.headers.get("host"),
+      path: path + nextUrl.search,
+      authUrl: process.env.AUTH_URL,
+      isProduction: process.env.VERCEL_ENV === "production",
+    });
+    if (canonical) return NextResponse.redirect(canonical);
+  }
 
   // API routes enforce their own auth; public pages are always reachable
   if (path.startsWith("/api") || isPublicRoute(path)) {

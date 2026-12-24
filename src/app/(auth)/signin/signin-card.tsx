@@ -5,22 +5,35 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   googleEnabled: boolean;
   demoEnabled: boolean;
   callbackUrl: string;
+  errorMessage?: string | null;
 };
 
 export const SignInCard = ({
   googleEnabled,
   demoEnabled,
   callbackUrl,
+  errorMessage,
 }: Props) => {
   // One OAuth flow at a time: a second click would overwrite the PKCE
   // verifier cookie and Google would reject the first code.
   const [pending, setPending] = useState(false);
+
+  // Pressing Back from Google restores this page from memory with the button
+  // still locked; unlock it so the visitor can try again.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPending(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   return (
     <div className="grid min-h-screen w-full bg-background text-foreground lg:grid-cols-2">
       {/* brand panel */}
@@ -84,6 +97,15 @@ export const SignInCard = ({
             </p>
 
             <div className="mt-7 flex flex-col gap-3">
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-aurora-amber/40 bg-aurora-amber/10 p-3 text-center text-sm"
+                >
+                  {errorMessage}
+                </p>
+              )}
+
               {!googleEnabled && !demoEnabled && (
                 <p
                   role="alert"
