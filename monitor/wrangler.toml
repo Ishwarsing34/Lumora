@@ -13,7 +13,7 @@ enabled = true
 [vars]
 LUMORA_URL = "https://lumora-analytics.vercel.app"
 
-# Every 15 minutes, so a free Neon database can sleep between runs. At every
-# 5 minutes it never sleeps and runs out of its monthly compute (100 CU-hours).
+# Every 5 minutes. worker.js asks for a full check only every 15, so a free Neon
+# database can sleep in between and stay within its monthly compute.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/5 * * * *"]

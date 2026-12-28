@@ -415,7 +415,7 @@ npx wrangler secret put CRON_SECRET
 
 On a new Cloudflare account, open **Workers & Pages** in the dashboard once first, or the timer can't be created.
 
-It runs every 15 minutes. Going faster stops a free Neon database from sleeping and uses up its monthly compute.
+It runs every 5 minutes. Every third run is a full check. The ones in between only load each site (`?quick=1`) and leave the database asleep unless a site went down or came back. Full checks every 5 minutes would keep a free Neon database awake and use up its monthly compute.
 
 Any scheduler works, as long as it calls `/api/cron/monitor` with `Authorization: Bearer <CRON_SECRET>`.
 

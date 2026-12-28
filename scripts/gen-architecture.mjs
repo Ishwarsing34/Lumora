@@ -232,7 +232,7 @@ const ddg = box("icons.duckduckgo.com\n(favicons, client-side)", 2095, 850, 370,
 
 const agent = box("agent/  (Python · FastAPI · LangGraph)\ninvestigate ⇄ tools → verify\nno database access", 2095, 950, 370, 90, C.lime, { size: 14 });
 const llm = box("Any AI provider\n(the user's own key)", 2095, 1080, 370, 70, C.lime, { size: 14 });
-const cron = box("monitor/  Cloudflare Worker\nevery 15 minutes", 30, 910, 270, 70, C.amber, { size: 14 });
+const cron = box("monitor/  Cloudflare Worker\nevery 5 minutes", 30, 910, 270, 70, C.amber, { size: 14 });
 
 // ───────────────────────── Flows ─────────────────────────
 arrow(site, "r", cdn, "l", "loads script", { color: C.amber[0] });

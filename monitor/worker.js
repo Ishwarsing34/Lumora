@@ -1,8 +1,14 @@
 // A Cloudflare Worker that wakes Lumora up to check the monitored sites.
 // It runs away from Lumora's own hosting and holds no data.
 export default {
-  async scheduled(_event, env) {
-    const res = await fetch(new URL("/api/cron/monitor", env.LUMORA_URL), {
+  async scheduled(event, env) {
+    const url = new URL("/api/cron/monitor", env.LUMORA_URL);
+    // A full check every 15 minutes. In between, a quick one that lets
+    // Lumora's database sleep unless a site went down or came back.
+    if (new Date(event.scheduledTime).getUTCMinutes() % 15 !== 0) {
+      url.searchParams.set("quick", "1");
+    }
+    const res = await fetch(url, {
       headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
       signal: AbortSignal.timeout(60_000),
     });
