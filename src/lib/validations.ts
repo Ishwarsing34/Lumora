@@ -36,11 +36,6 @@ export const projectInputSchema = z.object({
 });
 export type ProjectInput = z.infer<typeof projectInputSchema>;
 
-export const bugReportSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(10).max(5000),
-});
-
 export const logInputSchema = z.object({
   message: z.string().trim().min(1).max(2000),
   level: z.enum(["info", "warn", "error"]).default("info"),

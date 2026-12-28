@@ -211,7 +211,7 @@ const aProject = box("/api/project · /api/project/[id]\nCRUD (owner-scoped) · 
 const aKeys = box("/api/keys · /api/keys/[id]\nhashed API keys (create / revoke)", 990, 345, 450, 66, C.violet, { size: 14 });
 const aV1 = box("GET /api/v1/stats\nsummary + breakdowns via API key", 990, 430, 450, 66, C.violet, { size: 14 });
 const aAuth = box("/api/auth/[...nextauth]\nGoogle OAuth · dev-only demo login", 990, 515, 450, 66, C.violet, { size: 14 });
-const aMisc = box("/api/health · /api/account (delete)\n/api/bug-report · /api/logs (admin)", 990, 600, 450, 66, C.violet, { size: 14 });
+const aMisc = box("/api/health · /api/account (delete)\n/api/logs (admin)", 990, 600, 450, 66, C.violet, { size: 14 });
 
 const aIncidents = box("/api/cron/monitor · /api/incidents/[id]/investigate\n/api/agent/tools (run token) · /api/ai-credential", 990, 780, 450, 80, C.violet, { size: 14 });
 
