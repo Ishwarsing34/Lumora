@@ -396,7 +396,7 @@ pnpm test:e2e                                   # in another (Playwright)
 
 1. Create a managed Postgres database (Neon, Supabase, Vercel Postgres, etc.) and set `DATABASE_URL`.
 2. Set `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`, the Google keys and `NEXT_PUBLIC_APP_URL`.
-3. Leave the build command empty. `vercel-build` applies migrations on production deploys, then builds.
+3. Leave the build command empty. `vercel.json` runs `vercel-build`, which applies migrations on production deploys, then builds.
 4. Add `https://<your-domain>/api/auth/callback/google` to your Google OAuth redirect URIs.
 
 ### Incident agent
