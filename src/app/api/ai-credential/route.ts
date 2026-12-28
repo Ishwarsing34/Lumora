@@ -1,4 +1,5 @@
-import { AI_PROVIDERS, findModel, PRACTICE_PROVIDER } from "@/lib/ai-models";
+import { AI_PROVIDERS, findProvider, PRACTICE_PROVIDER } from "@/lib/ai-models";
+import { listModels, offers } from "@/lib/ai-provider";
 import {
   fail,
   json,
@@ -10,6 +11,7 @@ import {
 import prisma from "@/lib/db";
 import { env } from "@/lib/env";
 import { seal } from "@/lib/secret-box";
+import { apiKeySchema, baseUrlSchema, resolveKey } from "@/use-cases/ai-key";
 import { spentThisMonth } from "@/use-cases/investigate";
 import { z } from "zod";
 
@@ -18,6 +20,9 @@ export const dynamic = "force-dynamic";
 const visible = {
   provider: true,
   model: true,
+  baseUrl: true,
+  inputPrice: true,
+  outputPrice: true,
   keyHint: true,
   monthlyLimitUsd: true,
   autoRun: true,
@@ -45,44 +50,17 @@ export async function GET() {
   });
 }
 
-/** Asks the provider about the model: free, and proves the key works. */
-async function testKey(provider: string, model: string, key: string) {
-  const request: { url: string; headers: Record<string, string> } =
-    provider === "anthropic"
-      ? {
-          url: `https://api.anthropic.com/v1/models/${model}`,
-          headers: { "x-api-key": key, "anthropic-version": "2023-06-01" },
-        }
-      : {
-          url: `https://api.openai.com/v1/models/${model}`,
-          headers: { Authorization: `Bearer ${key}` },
-        };
-  try {
-    const res = await fetch(request.url, {
-      headers: request.headers,
-      signal: AbortSignal.timeout(10_000),
-      cache: "no-store",
-    });
-    if (res.ok) return null;
-    if (res.status === 401) return "The provider didn't accept that key.";
-    if (res.status === 403 || res.status === 404) {
-      return "That key works, but it can't use this model.";
-    }
-    return `The provider answered ${res.status}. Try again in a minute.`;
-  } catch {
-    return "Could not reach the provider. Try again in a minute.";
-  }
-}
-
+const price = z.number().min(0).max(10_000);
 const input = z.object({
   provider: z.string().max(32),
-  model: z.string().max(64),
-  // Header-safe characters only
-  apiKey: z
+  model: z
     .string()
     .trim()
-    .regex(/^[\x21-\x7e]{16,400}$/, "That doesn't look like an API key")
-    .optional(),
+    .regex(/^[\x21-\x7e]{1,200}$/, "Enter a model name without spaces"),
+  baseUrl: baseUrlSchema.optional(),
+  apiKey: apiKeySchema.optional(),
+  inputPrice: price.optional(),
+  outputPrice: price.optional(),
   monthlyLimitUsd: z.number().min(0.5).max(1000),
   autoRun: z.boolean(),
 });
@@ -94,41 +72,61 @@ export async function PUT(req: Request) {
   if (limited) return limited;
   const parsed = input.safeParse(await readJson(req));
   if (!parsed.success) return zodFail(parsed.error);
-  const { provider, model, apiKey, monthlyLimitUsd, autoRun } = parsed.data;
+  const { model, monthlyLimitUsd, autoRun } = parsed.data;
 
-  const choice = findModel(provider, model);
-  if (!choice || (!choice.provider.needsKey && !env.AGENT_PRACTICE_MODEL)) {
-    return fail("Unknown model", 400);
-  }
-
-  const existing = await prisma.aiCredential.findUnique({
-    where: { userId: user.id },
-  });
   let secret: { encryptedKey: string | null; keyHint: string | null } = {
     encryptedKey: null,
     keyHint: null,
   };
-  if (choice.provider.needsKey) {
-    if (apiKey) {
-      if (!env.aiKeysEnabled) {
-        return fail("This server isn't set up to store keys yet.", 503);
-      }
-      const problem = await testKey(provider, model, apiKey);
-      if (problem) return fail(problem, 400);
-      secret = {
-        encryptedKey: seal(apiKey, user.id, env.AI_KEYS_SECRET),
-        keyHint: apiKey.slice(-4),
-      };
-    } else if (existing?.provider === provider && existing.encryptedKey) {
-      secret = existing;
-    } else {
-      return fail("Paste an API key for this provider", 400);
+  let baseUrl: string | null = null;
+  let prices = { inputPrice: 0, outputPrice: 0 };
+  let verified = true;
+
+  const provider = findProvider(parsed.data.provider);
+  if (!provider) return fail("Unknown provider", 400);
+  if (!provider.needsKey) {
+    if (!env.AGENT_PRACTICE_MODEL || model !== provider.models[0].id) {
+      return fail("Unknown model", 400);
     }
+  } else {
+    const access = await resolveKey(user.id, provider, parsed.data);
+    if ("problem" in access) return fail(access.problem, access.status);
+    baseUrl = access.baseUrl;
+
+    const known = provider.models.find((m) => m.id === model);
+    const { inputPrice, outputPrice } = known ?? parsed.data;
+    if (inputPrice === undefined || outputPrice === undefined) {
+      return fail("Enter this model's prices, so the limit can work", 400);
+    }
+    prices = { inputPrice, outputPrice };
+
+    // Changing just the limit shouldn't depend on the provider being up
+    const unchanged =
+      !parsed.data.apiKey &&
+      !!(await prisma.aiCredential.findFirst({
+        where: { userId: user.id, model },
+        select: { id: true },
+      }));
+    const listing = unchanged
+      ? { models: [{ id: model }] }
+      : await listModels(provider, access.key, baseUrl);
+    if ("problem" in listing) return fail(listing.problem, 400);
+    verified = !!listing.models && offers(listing.models, model);
+    // Other services' lists can be incomplete, so there it's only a warning
+    if (!verified && provider.id !== "custom") {
+      return fail("That key works, but it can't use this model.", 400);
+    }
+    secret = {
+      encryptedKey: seal(access.key, user.id, env.AI_KEYS_SECRET),
+      keyHint: access.key.slice(-4),
+    };
   }
 
   const data = {
-    provider,
+    provider: provider.id,
     model,
+    baseUrl,
+    ...prices,
     monthlyLimitUsd,
     autoRun,
     encryptedKey: secret.encryptedKey,
@@ -140,7 +138,7 @@ export async function PUT(req: Request) {
     update: data,
     select: visible,
   });
-  return json({ success: true, credential });
+  return json({ success: true, credential, verified });
 }
 
 export async function DELETE() {

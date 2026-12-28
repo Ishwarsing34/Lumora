@@ -57,11 +57,17 @@ async function assertPublicHost(url: URL) {
 
 /**
  * fetch() for user-supplied URLs: blocks private networks (incl. after
- * redirects), enforces a timeout and caps the response size.
+ * redirects), enforces a timeout and caps the response size. `headers` are
+ * re-sent on redirects, so pass `maxRedirects: 0` when they hold a secret.
  */
 export async function safeFetchText(
   input: string,
-  { timeoutMs = 6000, maxBytes = 1_500_000, maxRedirects = 3 } = {},
+  {
+    timeoutMs = 6000,
+    maxBytes = 1_500_000,
+    maxRedirects = 3,
+    headers = {} as Record<string, string>,
+  } = {},
 ): Promise<{ text: string; finalUrl: string; status: number }> {
   let url = new URL(input);
   const controller = new AbortController();
@@ -76,6 +82,7 @@ export async function safeFetchText(
         headers: {
           "User-Agent": "Mozilla/5.0 (compatible; LumoraBot/1.0)",
           Accept: "text/html,application/xhtml+xml",
+          ...headers,
         },
       });
 

@@ -3,7 +3,7 @@
 import { EmptyState, Panel } from "@/components/dashboard/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { AiProvider } from "@/lib/ai-models";
+import type { AiProvider, ListedModel } from "@/lib/ai-models";
 import { cn } from "@/lib/utils";
 import { useSettingsTabStore } from "@/store/store";
 import axios from "axios";
@@ -15,6 +15,9 @@ import { toast } from "sonner";
 type Credential = {
   provider: string;
   model: string;
+  baseUrl: string | null;
+  inputPrice: number;
+  outputPrice: number;
   keyHint: string | null;
   monthlyLimitUsd: number;
   autoRun: boolean;
@@ -45,6 +48,11 @@ function AiModelsForm() {
   const [failed, setFailed] = useState(false);
   const [provider, setProvider] = useState("anthropic");
   const [model, setModel] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [inputPrice, setInputPrice] = useState("");
+  const [outputPrice, setOutputPrice] = useState("");
+  const [listed, setListed] = useState<ListedModel[] | null>(null);
+  const [listing, setListing] = useState(false);
   const [apiKey, setApiKey] = useState("");
   const [limit, setLimit] = useState("5");
   const [autoRun, setAutoRun] = useState(true);
@@ -58,9 +66,11 @@ function AiModelsForm() {
         data.providers.find((x) => x.id === c?.provider) ?? data.providers[0];
       setData(data);
       setProvider(p.id);
-      setModel(
-        p.models.some((m) => m.id === c?.model) ? c!.model : p.models[0].id,
-      );
+      setModel((p.id === c?.provider && c.model) || (p.models[0]?.id ?? ""));
+      setBaseUrl(c?.baseUrl ?? "");
+      setInputPrice(c ? String(c.inputPrice) : "");
+      setOutputPrice(c ? String(c.outputPrice) : "");
+      setListed(null);
       setLimit(String(c?.monthlyLimitUsd ?? 5));
       setAutoRun(c?.autoRun ?? true);
       setApiKey("");
@@ -82,21 +92,75 @@ function AiModelsForm() {
 
   const current = data.providers.find((p) => p.id === provider)!;
   const saved = data.credential;
-  const hasKey = saved?.provider === provider && !!saved.keyHint;
+  const known = current.models.find((m) => m.id === model.trim());
+  const hasKey =
+    saved?.provider === provider &&
+    !!saved.keyHint &&
+    (provider !== "custom" ||
+      saved.baseUrl === baseUrl.trim().replace(/\/+$/, ""));
+
+  const pickModel = (id: string) => {
+    if (id === model) return;
+    setModel(id);
+    // Never carry one model's price over to another
+    const match = listed?.find((m) => m.id === id);
+    setInputPrice(String(match?.inputPrice ?? ""));
+    setOutputPrice(String(match?.outputPrice ?? ""));
+  };
+
+  const access = {
+    provider,
+    baseUrl: provider === "custom" ? baseUrl.trim() : undefined,
+    apiKey: apiKey.trim() || undefined,
+  };
+
+  const loadModels = async () => {
+    setListing(true);
+    try {
+      const { data } = await axios.post<{ models: ListedModel[] }>(
+        "/api/ai-credential/models",
+        access,
+      );
+      if (data.models.length) {
+        setListed(data.models);
+        const match = data.models.find((m) => m.id === model);
+        if (match?.inputPrice !== undefined) {
+          setInputPrice(String(match.inputPrice));
+          setOutputPrice(String(match.outputPrice ?? ""));
+        }
+      } else {
+        toast.info("This service has no model list. Type the model's name.");
+      }
+    } catch (e) {
+      toast.error(messageOf(e));
+    } finally {
+      setListing(false);
+    }
+  };
 
   const save = async () => {
     setBusy(true);
     try {
-      await axios.put("/api/ai-credential", {
-        provider,
-        model,
-        apiKey: apiKey.trim() || undefined,
+      const { data } = await axios.put("/api/ai-credential", {
+        ...access,
+        model: model.trim(),
+        ...(current.needsKey &&
+          !known && {
+            inputPrice: Number(inputPrice),
+            outputPrice: Number(outputPrice),
+          }),
         monthlyLimitUsd: Number(limit),
         autoRun,
       });
-      toast.success(
-        apiKey ? "Key works. Agent is ready." : "AI settings saved",
-      );
+      if (data.verified) {
+        toast.success(
+          apiKey ? "Key works. Agent is ready." : "AI settings saved",
+        );
+      } else {
+        toast.warning(
+          "Saved, but the service doesn't list this model. Run an investigation to check it.",
+        );
+      }
       await load();
     } catch (e) {
       toast.error(messageOf(e));
@@ -126,8 +190,8 @@ function AiModelsForm() {
       >
         <p className="text-muted-foreground">
           When something goes wrong on your website, an AI agent can look into
-          it and tell you why. It runs on your own API key, so you pay the
-          provider directly.
+          it and tell you why. Use any AI provider and model you like. It runs
+          on your own API key, so you pay the provider directly.
         </p>
         {!data.agentEnabled && (
           <p className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-warn">
@@ -146,7 +210,12 @@ function AiModelsForm() {
                 aria-pressed={p.id === provider}
                 onClick={() => {
                   setProvider(p.id);
-                  setModel(p.models[0].id);
+                  const back = saved?.provider === p.id ? saved : null;
+                  setModel(back?.model ?? p.models[0]?.id ?? "");
+                  setBaseUrl(back?.baseUrl ?? "");
+                  setInputPrice(back ? String(back.inputPrice) : "");
+                  setOutputPrice(back ? String(back.outputPrice) : "");
+                  setListed(null);
                   setApiKey("");
                 }}
                 className={cn(
@@ -162,37 +231,30 @@ function AiModelsForm() {
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-bold">Model</legend>
-          <div className="divide-y divide-border rounded-xl border">
-            {current.models.map((m) => (
-              <label
-                key={m.id}
-                className="flex cursor-pointer items-center gap-3 p-3 text-sm"
-              >
-                <input
-                  type="radio"
-                  name="model"
-                  value={m.id}
-                  checked={model === m.id}
-                  onChange={() => setModel(m.id)}
-                  className="size-4 accent-ink"
-                />
-                <span className="flex-1">
-                  <span className="font-bold">{m.label}</span>
-                  <span className="block text-muted-foreground">{m.hint}</span>
-                </span>
-                {m.outputPrice > 0 && (
-                  <span className="text-right text-xs text-muted-foreground">
-                    ${m.inputPrice} in, ${m.outputPrice} out
-                    <br />
-                    per million tokens
-                  </span>
-                )}
-              </label>
-            ))}
+        {provider === "custom" && (
+          <div>
+            <label htmlFor="ai-url" className="mb-2 block text-sm font-bold">
+              Service address
+            </label>
+            <Input
+              id="ai-url"
+              type="url"
+              required
+              pattern="https://.*"
+              title="Starts with https://"
+              value={baseUrl}
+              onChange={(e) => {
+                setBaseUrl(e.target.value);
+                setListed(null);
+              }}
+              placeholder="https://api.example.com/v1"
+            />
+            <p className="mt-2 text-sm text-muted-foreground">
+              Works with any service that follows OpenAI&apos;s chat format.
+              Look for &ldquo;base URL&rdquo; in its docs.
+            </p>
           </div>
-        </fieldset>
+        )}
 
         {current.needsKey && (
           <>
@@ -207,7 +269,10 @@ function AiModelsForm() {
                 spellCheck={false}
                 value={apiKey}
                 disabled={!data.keysEnabled}
-                onChange={(e) => setApiKey(e.target.value)}
+                onChange={(e) => {
+                  setApiKey(e.target.value);
+                  setListed(null);
+                }}
                 placeholder={
                   hasKey
                     ? `Saved, ends in ${saved.keyHint}. Paste to replace.`
@@ -219,20 +284,130 @@ function AiModelsForm() {
                 {data.keysEnabled ? (
                   <span>
                     Encrypted before it&apos;s stored, and never shown again.{" "}
-                    <a
-                      href={current.keyUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-bold text-signal underline underline-offset-2"
-                    >
-                      Get a key
-                    </a>
+                    {current.keyUrl && (
+                      <a
+                        href={current.keyUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-bold text-signal underline underline-offset-2"
+                      >
+                        Get a key
+                      </a>
+                    )}
                   </span>
                 ) : (
                   "This server isn't set up to store keys yet."
                 )}
               </p>
             </div>
+
+            <div>
+              <label
+                htmlFor="ai-model"
+                className="mb-2 block text-sm font-bold"
+              >
+                Model
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  id="ai-model"
+                  list="ai-model-list"
+                  required
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={model}
+                  onChange={(e) => pickModel(e.target.value)}
+                  placeholder="Type a name or load the list"
+                  className="min-w-0 flex-1 basis-60"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    listing ||
+                    !(apiKey.trim() || hasKey) ||
+                    (provider === "custom" && !baseUrl)
+                  }
+                  onClick={loadModels}
+                >
+                  {listing ? "Loading…" : "Load my models"}
+                </Button>
+              </div>
+              <datalist id="ai-model-list">
+                {(listed ?? current.models).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label ?? m.id}
+                  </option>
+                ))}
+              </datalist>
+              {current.models.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {current.models.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={model === m.id}
+                      onClick={() => pickModel(m.id)}
+                      className={cn(
+                        "rounded-lg border px-3 py-1.5 text-left text-sm transition-colors",
+                        model === m.id
+                          ? "border-line bg-lamp text-lamp-ink"
+                          : "border-input hover:border-line",
+                      )}
+                    >
+                      <span className="font-bold">{m.label}</span> · {m.hint}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="mt-2 text-sm text-muted-foreground">
+                {listed
+                  ? `${listed.length} models found for your key. Click the box and start typing to search.`
+                  : "Any model that can use tools works. Stronger models give better answers."}
+              </p>
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">
+                Price per million tokens (US$)
+              </legend>
+              {known ? (
+                <p className="text-sm text-muted-foreground">
+                  ${known.inputPrice} in, ${known.outputPrice} out
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-4">
+                    {(
+                      [
+                        ["Input", inputPrice, setInputPrice],
+                        ["Output", outputPrice, setOutputPrice],
+                      ] as const
+                    ).map(([label, value, set]) => (
+                      <label key={label} className="text-sm">
+                        <span className="mb-1 block">{label}</span>
+                        <Input
+                          type="number"
+                          min={0}
+                          max={10000}
+                          step="any"
+                          required
+                          value={value}
+                          onChange={(e) => set(e.target.value)}
+                          className="w-32"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Copy these from the provider&apos;s pricing page. Your
+                    monthly limit depends on them, so with 0 it can&apos;t stop
+                    the agent.
+                  </p>
+                </>
+              )}
+            </fieldset>
+
             <div>
               <label
                 htmlFor="ai-limit"

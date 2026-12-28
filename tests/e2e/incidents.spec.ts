@@ -53,13 +53,31 @@ test.describe("Incident agent", () => {
     const res = await page.request.put("/api/ai-credential", {
       data: {
         provider: "anthropic",
-        model: "not-a-model",
+        model: "claude-opus-5-6",
         apiKey: "sk-ant-not-a-real-key-000",
         monthlyLimitUsd: 5,
         autoRun: false,
       },
     });
     expect(res.status()).toBe(400);
+  });
+
+  test("any provider and model can be set up", async ({ authedPage: page }) => {
+    await page.goto("/settings?tab=ai");
+    await page.getByRole("button", { name: "OpenRouter" }).click();
+    await page.getByLabel("Model", { exact: true }).fill("lab/any-model");
+    await expect(page.getByLabel("Input", { exact: true })).toHaveValue("");
+
+    await page.getByRole("button", { name: "Other" }).click();
+    await page.getByLabel("Service address").fill("https://127.0.0.1/v1");
+    await page.getByLabel("API key").fill("sk-not-a-real-key");
+    await page.getByLabel("Model", { exact: true }).fill("any-model");
+    await page.getByLabel("Input", { exact: true }).fill("1");
+    await page.getByLabel("Output", { exact: true }).fill("2");
+    await page.getByRole("button", { name: "Test and save" }).click();
+    await expect(
+      page.getByText("Could not reach that address", { exact: false }),
+    ).toBeVisible();
   });
 
   test("the scheduler endpoint needs its secret", async ({ request }) => {

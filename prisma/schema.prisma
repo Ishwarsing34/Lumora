@@ -304,7 +304,12 @@ model AiCredential {
   userId          String   @unique
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider        String   @db.VarChar(32)
-  model           String   @db.VarChar(64)
+  model           String   @db.VarChar(200)
+  /// Address of an OpenAI-compatible service. Only for the "custom" provider.
+  baseUrl         String?  @db.VarChar(300)
+  /// USD per 1M tokens, for models that aren't in our own price list
+  inputPrice      Float    @default(0)
+  outputPrice     Float    @default(0)
   /// AES-256-GCM, bound to the user id. Null for keyless providers.
   encryptedKey    String?
   /// Last 4 characters, the only part ever shown again
@@ -370,7 +375,7 @@ model AgentRun {
   incident     Incident    @relation(fields: [incidentId], references: [id], onDelete: Cascade)
   userId       String
   provider     String      @db.VarChar(32)
-  model        String      @db.VarChar(64)
+  model        String      @db.VarChar(200)
   /// running | done | failed
   status       String      @default("running") @db.VarChar(16)
   report       Json?

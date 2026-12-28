@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -9,9 +10,10 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from lumora_agent import main
+from lumora_agent import main, models
 from lumora_agent.graph import MAX_TURNS, build_graph, opening_messages
 from lumora_agent.models import build_model, explain_error
+from lumora_agent.net import public_client
 from lumora_agent.report import Evidence, problems_with
 from lumora_agent.tools import LumoraTools
 
@@ -172,12 +174,8 @@ def job(**changes: Any) -> dict[str, Any]:
 def api(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("AGENT_SECRET", SECRET)
     monkeypatch.setenv("AGENT_PRACTICE_MODEL", "true")
-    real = httpx.AsyncClient
-    monkeypatch.setattr(
-        main.httpx,
-        "AsyncClient",
-        lambda **kw: real(**kw, transport=httpx.MockTransport(lumora)),
-    )
+    client = lambda **kw: httpx.AsyncClient(**kw, transport=httpx.MockTransport(lumora))
+    monkeypatch.setattr(main, "httpx", SimpleNamespace(AsyncClient=client))
     return TestClient(main.app)
 
 
@@ -228,3 +226,92 @@ def test_practice_mode_must_be_switched_on():
 )
 def test_every_offered_model_can_be_built(provider: str, model: str):
     assert build_model(provider, model, "sk-test", allow_practice=False)
+
+
+@pytest.mark.parametrize(
+    ("provider", "model"),
+    [
+        ("anthropic", "claude-haiku-4-5"),
+        ("openai", "gpt-4o"),
+        ("google", "gemini-3-pro"),
+        ("mistral", "mistral-large-latest"),
+        ("custom", "any/model:free"),
+    ],
+)
+def test_any_other_model_can_be_built(provider: str, model: str):
+    built = build_model(provider, model, "sk-test", False, "https://ai.example/v1")
+    assert built.bind_tools([])
+
+
+def test_reasoning_settings_only_go_to_models_that_accept_them():
+    build = lambda p, m: build_model(p, m, "sk-test", False)
+    assert build("openai", "gpt-6-luna").reasoning
+    assert not build("openai", "gpt-4o").reasoning
+    assert not build("openai", "gpt-5-chat-latest").reasoning
+    assert build("anthropic", "claude-sonnet-5-6").thinking
+    assert not build("anthropic", "claude-sonnet-4-5-20250929").thinking
+    assert not build("anthropic", "claude-opus-4-20250514").thinking
+
+
+@pytest.mark.parametrize("base_url", [None, "http://ai.example/v1", "file:///etc/passwd"])
+def test_a_custom_provider_needs_an_https_address(base_url: str | None):
+    with pytest.raises(ValueError):
+        build_model("custom", "m", "sk-test", False, base_url)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "169.254.169.254", "10.0.0.1", "[::1]"])
+async def test_private_addresses_are_never_contacted(host: str):
+    async with public_client(5) as client:
+        with pytest.raises(httpx.ConnectError, match="Not a public address"):
+            await client.get(f"https://{host}/v1/models")
+
+
+def test_a_full_run_with_an_openai_style_provider(api: TestClient, monkeypatch: pytest.MonkeyPatch):
+    """Real client, real wire format. Only the network is faked."""
+    seen: list[dict[str, Any]] = []
+    calls = [
+        ("get_traffic", '{"hours": 24}'),
+        ("get_traffic", "{broken"),
+        ("submit_report", json.dumps(submit("1,240 pageviews").tool_calls[0]["args"])),
+    ]
+
+    def provider(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://ai.example/v1/chat/completions"
+        assert request.headers["authorization"] == "Bearer sk-mine"
+        seen.append(json.loads(request.content))
+        name, args = calls[len(seen) - 1]
+        call = {"id": f"c{len(seen)}", "type": "function"}
+        call["function"] = {"name": name, "arguments": args}
+        message = {"role": "assistant", "content": None, "tool_calls": [call]}
+        # No "usage", as with some self-hosted servers
+        return httpx.Response(
+            200,
+            json={
+                "id": "x",
+                "object": "chat.completion",
+                "created": 1,
+                "model": "any/model",
+                "choices": [{"index": 0, "message": message, "finish_reason": "tool_calls"}],
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(provider))
+    monkeypatch.setattr(models, "public_client", lambda timeout: client)
+    res = api.post(
+        "/investigate",
+        json=job(
+            provider="custom",
+            model="any/model",
+            api_key="sk-mine",
+            base_url="https://ai.example/v1",
+        ),
+        headers={"Authorization": f"Bearer {SECRET}"},
+    )
+    events = [json.loads(line) for line in res.text.splitlines()]
+    assert events[-1]["type"] == "report", events[-1]
+    assert [e for e in events if e["type"] == "usage"][-1]["inputTokens"] > 0
+    assert len(seen[0]["tools"]) == 6
+    # Every call the model made got an answer, even the broken one
+    assert [m["tool_call_id"] for m in seen[-1]["messages"] if m["role"] == "tool"] == ["c1", "c2"]
+    assert "sk-mine" not in res.text

@@ -1,5 +1,5 @@
 import "server-only";
-import { costOf, findModel } from "@/lib/ai-models";
+import { costOf, findProvider, pricesOf } from "@/lib/ai-models";
 import prisma from "@/lib/db";
 import { env } from "@/lib/env";
 import { agentEventSchema, KIND_LABEL, readNdjson } from "@/lib/incidents";
@@ -40,13 +40,15 @@ export async function startInvestigation(incidentId: string) {
   if (!cred) {
     throw new PublicError("Choose a model in Settings → AI models first.");
   }
-  const choice = findModel(cred.provider, cred.model);
-  if (!choice || (!choice.provider.needsKey && !env.AGENT_PRACTICE_MODEL)) {
-    throw new PublicError("That model is no longer available. Pick another.");
+  const provider = findProvider(cred.provider);
+  if (!provider || (!provider.needsKey && !env.AGENT_PRACTICE_MODEL)) {
+    throw new PublicError(
+      "That provider is no longer available. Pick another.",
+    );
   }
 
   let apiKey = "";
-  if (choice.provider.needsKey) {
+  if (provider.needsKey) {
     try {
       apiKey = open(cred.encryptedKey ?? "", owner.id, env.AI_KEYS_SECRET);
     } catch {
@@ -54,7 +56,7 @@ export async function startInvestigation(incidentId: string) {
     }
   }
   const budget = cred.monthlyLimitUsd - (await spentThisMonth(owner.id));
-  if (choice.provider.needsKey && budget <= 0) {
+  if (provider.needsKey && budget <= 0) {
     throw new PublicError("You've reached your monthly spending limit.");
   }
 
@@ -91,7 +93,9 @@ export async function startInvestigation(incidentId: string) {
   const execute = () =>
     runAgent(run, {
       apiKey,
-      budgetUsd: choice.provider.needsKey ? budget : 1,
+      baseUrl: provider.baseUrl ?? cred.baseUrl,
+      prices: pricesOf(cred),
+      budgetUsd: provider.needsKey ? budget : 1,
       incident: {
         kind: incident.kind,
         label: KIND_LABEL[incident.kind] ?? incident.kind,
@@ -111,12 +115,13 @@ async function runAgent(
   run: AgentRun,
   input: {
     apiKey: string;
+    baseUrl: string | null;
+    prices: ReturnType<typeof pricesOf>;
     budgetUsd: number;
     incident: Record<string, unknown>;
     projectId: string;
   },
 ) {
-  const { model } = findModel(run.provider, run.model)!;
   let seq = 0;
   let usage = { inputTokens: 0, outputTokens: 0 };
   let report: Prisma.InputJsonValue | null = null;
@@ -138,9 +143,10 @@ async function runAgent(
         provider: run.provider,
         model: run.model,
         api_key: input.apiKey,
+        base_url: input.baseUrl,
         max_cost_usd: input.budgetUsd,
-        input_price: model.inputPrice,
-        output_price: model.outputPrice,
+        input_price: input.prices.inputPrice,
+        output_price: input.prices.outputPrice,
         incident: input.incident,
       }),
     });
@@ -169,7 +175,11 @@ async function runAgent(
           data: {
             inputTokens: usage.inputTokens,
             outputTokens: usage.outputTokens,
-            costUsd: costOf(model, usage.inputTokens, usage.outputTokens),
+            costUsd: costOf(
+              input.prices,
+              usage.inputTokens,
+              usage.outputTokens,
+            ),
           },
         });
       } else if (event.type === "report") report = event.report;

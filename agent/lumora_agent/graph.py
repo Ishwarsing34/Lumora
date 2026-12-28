@@ -69,6 +69,19 @@ def _spoken(message: AIMessage) -> str:
     return "\n".join(t for t in thoughts if t).strip()
 
 
+def _unreadable(message: AIMessage) -> list[AnyMessage]:
+    """Answers tool calls whose arguments weren't valid JSON. Every call needs an answer."""
+    return [
+        ToolMessage(
+            "The arguments were not valid JSON. Try again.",
+            tool_call_id=c["id"],
+            name=c["name"],
+            status="error",
+        )
+        for c in message.invalid_tool_calls
+    ]
+
+
 def build_graph(
     model: BaseChatModel,
     tools: LumoraTools,
@@ -95,7 +108,11 @@ def build_graph(
 
         started = time.monotonic()
         reply = await llm.ainvoke(state["messages"])
-        usage = reply.usage_metadata or {}
+        # Some providers don't report usage. Guess, so the spending limit still works.
+        usage = reply.usage_metadata or {
+            "input_tokens": sum(len(str(m.content)) for m in state["messages"]) // 4,
+            "output_tokens": len(str(reply.content) + str(reply.tool_calls)) // 4,
+        }
         tokens_in += usage.get("input_tokens", 0)
         tokens_out += usage.get("output_tokens", 0)
         get_stream_writer()({"type": "usage", "inputTokens": tokens_in, "outputTokens": tokens_out})
@@ -110,10 +127,11 @@ def build_graph(
             "input_tokens": tokens_in,
             "output_tokens": tokens_out,
         }
-        stop = reply.response_metadata.get("stop_reason")
-        if stop == "refusal":
+        meta = reply.response_metadata
+        stop = str(meta.get("stop_reason") or meta.get("finish_reason") or "").lower()
+        if stop in ("refusal", "content_filter", "safety"):
             update["error"] = "The AI model declined to investigate this incident."
-        elif stop in ("max_tokens", "schema_enforcement_failed"):
+        elif stop in ("max_tokens", "length", "schema_enforcement_failed"):
             update["error"] = "The AI model's answer was cut off. Try again."
         return update
 
@@ -147,7 +165,9 @@ def build_graph(
         done = await asyncio.gather(*(one(i, c) for i, c in enumerate(calls)))
         messages: list[AnyMessage] = [m for _, _, m in done]
         if state["turns"] >= MAX_TURNS - 2:
-            messages.append(HumanMessage("Time is short. Call submit_report with what you have."))
+            # Inside the result: some providers reject a user message straight after a tool's
+            messages[-1].content += "\n\nTime is short. Call submit_report with what you have."
+        messages += _unreadable(state["messages"][-1])
         return {"messages": messages, "results": {s: r for s, r, _ in done}}
 
     async def verify(state: State) -> State:
@@ -191,11 +211,13 @@ def build_graph(
             )
             for c in calls
         ]
+        replies += _unreadable(state["messages"][-1])
         return {"messages": replies, "corrections": corrections + 1}
 
     async def remind(state: State) -> State:
         return {
-            "messages": [HumanMessage("Deliver your answer by calling submit_report.")],
+            "messages": _unreadable(state["messages"][-1])
+            or [HumanMessage("Deliver your answer by calling submit_report.")],
             "corrections": state.get("corrections", 0) + 1,
         }
 

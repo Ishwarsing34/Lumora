@@ -24,7 +24,8 @@ app = FastAPI(title="Lumora agent", docs_url=None, redoc_url=None, openapi_url=N
 class Investigation(BaseModel):
     run_token: SecretStr
     provider: str = Field(max_length=32)
-    model: str = Field(max_length=64)
+    model: str = Field(max_length=200)
+    base_url: str | None = Field(default=None, max_length=300)
     api_key: SecretStr = SecretStr("")
     max_cost_usd: float = Field(gt=0, le=1000)
     input_price: float = Field(ge=0)
@@ -58,9 +59,10 @@ async def run(job: Investigation) -> AsyncIterator[dict[str, Any]]:
             job.model,
             job.api_key.get_secret_value(),
             allow_practice=os.environ.get("AGENT_PRACTICE_MODEL") == "true",
+            base_url=job.base_url,
         )
-        base_url = os.environ.get("LUMORA_URL", "http://localhost:3000")
-        async with httpx.AsyncClient(base_url=base_url, timeout=30) as client:
+        lumora_url = os.environ.get("LUMORA_URL", "http://localhost:3000")
+        async with httpx.AsyncClient(base_url=lumora_url, timeout=30) as client:
             graph = build_graph(
                 model,
                 LumoraTools(client, job.run_token.get_secret_value()),

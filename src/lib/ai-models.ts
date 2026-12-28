@@ -1,4 +1,4 @@
-/** Providers and models the agent has been built for. Prices: USD per 1M tokens. */
+/** Prices: USD per 1M tokens. */
 export type AiModel = {
   id: string;
   label: string;
@@ -13,7 +13,18 @@ export type AiProvider = {
   needsKey: boolean;
   keyPlaceholder: string;
   keyUrl: string;
+  /** Where OpenAI-compatible providers live. The agent needs no address for the rest. */
+  baseUrl?: string;
+  /** Suggestions with known prices. Any other model of the provider works too. */
   models: AiModel[];
+};
+
+/** What a provider says it offers. Prices only when the provider shares them. */
+export type ListedModel = {
+  id: string;
+  label?: string;
+  inputPrice?: number;
+  outputPrice?: number;
 };
 
 export const PRACTICE_PROVIDER: AiProvider = {
@@ -80,15 +91,80 @@ export const AI_PROVIDERS: AiProvider[] = [
       },
     ],
   },
+  {
+    id: "google",
+    label: "Gemini",
+    needsKey: true,
+    keyPlaceholder: "AIza…",
+    keyUrl: "https://aistudio.google.com/apikey",
+    models: [],
+  },
+  {
+    id: "openrouter",
+    label: "OpenRouter",
+    needsKey: true,
+    keyPlaceholder: "sk-or-…",
+    keyUrl: "https://openrouter.ai/settings/keys",
+    baseUrl: "https://openrouter.ai/api/v1",
+    models: [],
+  },
+  {
+    id: "groq",
+    label: "Groq",
+    needsKey: true,
+    keyPlaceholder: "gsk_…",
+    keyUrl: "https://console.groq.com/keys",
+    baseUrl: "https://api.groq.com/openai/v1",
+    models: [],
+  },
+  {
+    id: "mistral",
+    label: "Mistral",
+    needsKey: true,
+    keyPlaceholder: "Paste your key",
+    keyUrl: "https://console.mistral.ai/api-keys",
+    baseUrl: "https://api.mistral.ai/v1",
+    models: [],
+  },
+  {
+    id: "xai",
+    label: "xAI",
+    needsKey: true,
+    keyPlaceholder: "xai-…",
+    keyUrl: "https://console.x.ai",
+    baseUrl: "https://api.x.ai/v1",
+    models: [],
+  },
+  {
+    id: "custom",
+    label: "Other",
+    needsKey: true,
+    keyPlaceholder: "Paste your key",
+    keyUrl: "",
+    models: [],
+  },
 ];
 
-export function findModel(providerId: string, modelId: string) {
-  const provider = [...AI_PROVIDERS, PRACTICE_PROVIDER].find(
-    (p) => p.id === providerId,
+export const findProvider = (id: string) =>
+  [...AI_PROVIDERS, PRACTICE_PROVIDER].find((p) => p.id === id);
+
+/** Our own price if we know the model, otherwise what the user entered. */
+export function pricesOf(c: {
+  provider: string;
+  model: string;
+  inputPrice: number;
+  outputPrice: number;
+}): { inputPrice: number; outputPrice: number } {
+  return (
+    findProvider(c.provider)?.models.find((m) => m.id === c.model) ?? {
+      inputPrice: c.inputPrice,
+      outputPrice: c.outputPrice,
+    }
   );
-  const model = provider?.models.find((m) => m.id === modelId);
-  return provider && model ? { provider, model } : null;
 }
 
-export const costOf = (m: AiModel, input: number, output: number) =>
-  (input * m.inputPrice + output * m.outputPrice) / 1_000_000;
+export const costOf = (
+  p: { inputPrice: number; outputPrice: number },
+  input: number,
+  output: number,
+) => (input * p.inputPrice + output * p.outputPrice) / 1_000_000;

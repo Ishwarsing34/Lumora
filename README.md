@@ -146,8 +146,9 @@ flowchart LR
 - **Rules detect, AI explains.** Detection is plain code: two failed checks in a row, or traffic compared with the same hour in earlier weeks. Alerts still go out if the AI provider is down or no key is set.
 - **Claims are checked by code.** Each claim must name the tool result it came from, and its numbers must appear there. If not, the report goes back to the model. After two failed attempts, unproven claims are removed and confidence drops to low. This checks figures, not reasoning, so the cause is still the model's judgement.
 - **The agent holds no database access.** It gets a signed pass that lasts 10 minutes and covers one site and one investigation. All tools are read-only and run inside Lumora.
-- **Bring your own key.** Users pick Claude or OpenAI in Settings → AI models. Keys are encrypted with AES-256-GCM, bound to their owner, and never shown, logged or put in the step history. The agent service receives the key for the length of one run.
-- **Spending limit.** The agent checks the remaining monthly budget before each model call. Costs are estimates from list prices.
+- **Bring your own key.** Users pick any provider and model in Settings → AI models: Claude, OpenAI, Gemini, OpenRouter, Groq, Mistral, xAI, or any service that follows OpenAI's chat format. The model must support tools. Keys are encrypted with AES-256-GCM, bound to their owner, and never shown, logged or put in the step history. The agent service receives the key for the length of one run.
+- **Spending limit.** The agent checks the remaining monthly budget before each model call. Costs are estimates from list prices, or from the prices the user enters for other models.
+- **Custom addresses are untrusted too.** They must use `https`, and both services refuse to connect to private networks or follow redirects, so a key can't be forwarded and internal services can't be reached.
 - **Site text is untrusted.** Page names and referrers can contain instructions aimed at the model. It's told to treat them as data, and it has nothing to misuse: no write tools, and no address outside your own site.
 
 **Try it without a key:** set `AGENT_PRACTICE_MODEL="true"`, start the agent (step 6 below), and choose **Practice (no key)** in Settings → AI models. It runs the real tools on real data, but follows a script instead of an AI model.
