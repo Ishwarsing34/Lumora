@@ -411,6 +411,8 @@ npx wrangler secret put CRON_SECRET
 npx wrangler deploy
 ```
 
+It runs every 15 minutes. Going faster stops a free Neon database from sleeping and uses up its monthly compute.
+
 Any scheduler works, as long as it calls `/api/cron/monitor` with `Authorization: Bearer <CRON_SECRET>`.
 
 ### Docker
