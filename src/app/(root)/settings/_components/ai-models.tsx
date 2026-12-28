@@ -4,13 +4,15 @@ import { EmptyState, Panel } from "@/components/dashboard/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AiProvider, ListedModel } from "@/lib/ai-models";
+import type { AgentStatus as Status } from "@/lib/incidents";
 import { cn } from "@/lib/utils";
 import { useSettingsTabStore } from "@/store/store";
 import axios from "axios";
-import { Bot, ShieldCheck, Trash2 } from "lucide-react";
+import { Bot, Settings2, ShieldCheck, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AgentStatus } from "./agent-status";
 
 type Credential = {
   provider: string;
@@ -25,6 +27,7 @@ type Credential = {
 type Data = {
   credential: Credential | null;
   spentUsd: number;
+  status: Status;
   keysEnabled: boolean;
   agentEnabled: boolean;
   providers: AiProvider[];
@@ -57,6 +60,7 @@ function AiModelsForm() {
   const [limit, setLimit] = useState("5");
   const [autoRun, setAutoRun] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -98,6 +102,8 @@ function AiModelsForm() {
     !!saved.keyHint &&
     (provider !== "custom" ||
       saved.baseUrl === baseUrl.trim().replace(/\/+$/, ""));
+
+  const needsNewKey = current.needsKey && !hasKey && !apiKey.trim();
 
   const pickModel = (id: string) => {
     if (id === model) return;
@@ -154,7 +160,11 @@ function AiModelsForm() {
       });
       if (data.verified) {
         toast.success(
-          apiKey ? "Key works. Agent is ready." : "AI settings saved",
+          apiKey
+            ? "Key works. Your agent is ready."
+            : hasKey
+              ? `AI settings saved. Still using your key ending in ${saved.keyHint}.`
+              : "AI settings saved",
         );
       } else {
         toast.warning(
@@ -162,6 +172,8 @@ function AiModelsForm() {
         );
       }
       await load();
+      setEditing(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       toast.error(messageOf(e));
     } finally {
@@ -172,12 +184,47 @@ function AiModelsForm() {
   const remove = async () => {
     try {
       await axios.delete("/api/ai-credential");
-      toast.success("Key deleted");
+      toast.success("The agent is off");
+      setEditing(false);
       await load();
     } catch (e) {
       toast.error(messageOf(e));
     }
   };
+
+  if (saved && !editing) {
+    return (
+      <Panel title="Incident agent" icon={<Bot />}>
+        <AgentStatus
+          status={data.status}
+          autoRun={saved.autoRun}
+          connected={data.agentEnabled}
+          using={[
+            data.providers.find((p) => p.id === saved.provider)?.label,
+            saved.model,
+            saved.keyHint && `key ending in ${saved.keyHint}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          spending={
+            saved.keyHint &&
+            `About $${data.spentUsd.toFixed(2)} of your $${saved.monthlyLimitUsd} monthly limit used`
+          }
+        >
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setEditing(true)}
+          >
+            <Settings2 /> Change model or key
+          </Button>
+          <Button type="button" variant="ghost" onClick={remove}>
+            <Trash2 /> {saved.keyHint ? "Delete key" : "Turn agent off"}
+          </Button>
+        </AgentStatus>
+      </Panel>
+    );
+  }
 
   return (
     <Panel title="Incident agent" icon={<Bot />}>
@@ -450,13 +497,27 @@ function AiModelsForm() {
           </span>
         </label>
 
+        {current.needsKey && !apiKey && (
+          <p className="text-sm text-muted-foreground">
+            {hasKey
+              ? `The key box is empty, so saving keeps your current key, ending in ${saved.keyHint}.`
+              : "Paste an API key above to save."}
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="lamp" disabled={busy}>
-            {busy ? "Checking…" : apiKey ? "Test and save" : "Save"}
+          <Button type="submit" variant="lamp" disabled={busy || needsNewKey}>
+            {busy ? "Checking…" : apiKey ? "Test and save" : "Save changes"}
           </Button>
           {saved && (
-            <Button type="button" variant="ghost" onClick={remove}>
-              <Trash2 /> {saved.keyHint ? "Delete key" : "Turn agent off"}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setEditing(false);
+                load();
+              }}
+            >
+              Cancel
             </Button>
           )}
         </div>

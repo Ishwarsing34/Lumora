@@ -52,3 +52,10 @@ export async function* readNdjson(
     if (done) return;
   }
 }
+
+/** What the settings page says about the agent. */
+export type AgentStatus = {
+  watching: number;
+  openIncidents: number;
+  lastRun: { incidentId: string; status: string; startedAt: string } | null;
+};

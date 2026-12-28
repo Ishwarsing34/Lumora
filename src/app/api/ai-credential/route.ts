@@ -31,17 +31,27 @@ const visible = {
 export async function GET() {
   const { user, response } = await requireUser();
   if (!user) return response;
-  const [credential, spentUsd] = await Promise.all([
-    prisma.aiCredential.findUnique({
-      where: { userId: user.id },
-      select: visible,
-    }),
-    spentThisMonth(user.id),
-  ]);
+  const mine = { project: { ownerId: user.id } };
+  const [credential, spentUsd, watching, openIncidents, lastRun] =
+    await Promise.all([
+      prisma.aiCredential.findUnique({
+        where: { userId: user.id },
+        select: visible,
+      }),
+      spentThisMonth(user.id),
+      prisma.monitor.count({ where: mine }),
+      prisma.incident.count({ where: { ...mine, status: "open" } }),
+      prisma.agentRun.findFirst({
+        where: { userId: user.id },
+        orderBy: { startedAt: "desc" },
+        select: { incidentId: true, status: true, startedAt: true },
+      }),
+    ]);
   return json({
     success: true,
     credential,
     spentUsd,
+    status: { watching, openIncidents, lastRun },
     keysEnabled: env.aiKeysEnabled,
     agentEnabled: env.agentEnabled,
     providers: env.AGENT_PRACTICE_MODEL

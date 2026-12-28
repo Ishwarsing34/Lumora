@@ -6,7 +6,6 @@ import { AccountSettings } from "./_components/account";
 import { AiModels } from "./_components/ai-models";
 import AllLogs from "./_components/all-logs";
 import { AnimatedTabs } from "./_components/animated-tab";
-import { Issues } from "./_components/issues";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -30,7 +29,6 @@ const SettingsPage = async () => {
   const tabs = [
     { id: "account", label: "Account" },
     { id: "ai", label: "AI models" },
-    { id: "issues", label: "Bug reports" },
     { id: "logs", label: "Changelog" },
   ];
 
@@ -57,7 +55,6 @@ const SettingsPage = async () => {
       <Suspense fallback={<div className="shimmer h-40 rounded-2xl" />}>
         <AllLogs />
       </Suspense>
-      <Issues />
     </div>
   );
 };

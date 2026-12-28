@@ -22,8 +22,14 @@ test.describe("Incident agent", () => {
       await page.goto("/settings?tab=ai");
       await page.getByRole("button", { name: "Practice (no key)" }).click();
       await page.getByLabel("Investigate automatically").check();
-      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await page.getByRole("button", { name: "Save changes" }).click();
       await expect(page.getByText("AI settings saved")).toBeVisible();
+      await expect(page.getByText("Your agent is ready")).toBeVisible();
+      // Set up once, then out of the way until it's needed again
+      const provider = page.getByText("Provider", { exact: true });
+      await expect(provider).toBeHidden();
+      await page.getByRole("button", { name: "Change model or key" }).click();
+      await expect(provider).toBeVisible();
 
       await page.goto("/incidents");
       await page
@@ -65,6 +71,10 @@ test.describe("Incident agent", () => {
   test("any provider and model can be set up", async ({ authedPage: page }) => {
     await page.goto("/settings?tab=ai");
     await page.getByRole("button", { name: "OpenRouter" }).click();
+    // Without a key there is nothing to save
+    await expect(
+      page.getByRole("button", { name: "Save changes" }),
+    ).toBeDisabled();
     await page.getByLabel("Model", { exact: true }).fill("lab/any-model");
     await expect(page.getByLabel("Input", { exact: true })).toHaveValue("");
 
