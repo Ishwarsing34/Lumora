@@ -3,6 +3,12 @@
 name = "lumora-monitor"
 main = "worker.js"
 compatibility_date = "2026-10-01"
+# It only runs on a timer, so it needs no public address
+workers_dev = false
+
+# Keeps a log of each run
+[observability]
+enabled = true
 
 [vars]
 LUMORA_URL = "https://lumora-analytics.vercel.app"

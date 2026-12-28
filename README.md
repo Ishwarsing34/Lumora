@@ -408,9 +408,12 @@ pnpm test:e2e                                   # in another (Playwright)
 
 ```bash
 cd monitor
-npx wrangler secret put CRON_SECRET
+npx wrangler login
 npx wrangler deploy
+npx wrangler secret put CRON_SECRET
 ```
+
+On a new Cloudflare account, open **Workers & Pages** in the dashboard once first, or the timer can't be created.
 
 It runs every 15 minutes. Going faster stops a free Neon database from sleeping and uses up its monthly compute.
 
