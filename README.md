@@ -401,7 +401,7 @@ pnpm test:e2e                                   # in another (Playwright)
 
 ### Incident agent
 
-1. Host `agent/` anywhere that runs a container (Render, Railway, Fly.io). Set `AGENT_SECRET` and `LUMORA_URL` there.
+1. Host `agent/`. On Vercel, create a second project from this repo with the root directory `agent`; FastAPI is detected. Its Dockerfile also runs anywhere that takes a container. Set `AGENT_SECRET` and `LUMORA_URL` there.
 2. Give Lumora the same `AGENT_SECRET`, plus `AGENT_URL`, `AI_KEYS_SECRET` and `CRON_SECRET`.
 3. Set `LUMORA_URL` in `monitor/wrangler.toml`, then deploy the scheduler:
 
