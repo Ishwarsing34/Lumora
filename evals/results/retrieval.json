@@ -1,0 +1,73 @@
+{
+  "ranAt": "2026-12-28T19:02:35.109Z",
+  "model": "bge-small-en-v1.5",
+  "rows": [
+    {
+      "search": "words",
+      "split": "tune",
+      "questions": 20,
+      "rightNoteFirst": 0.375,
+      "rightNoteInTop4": 0.563,
+      "quietWhenNothingFits": 0.5,
+      "wrongNotesPerQuestion": 1.38
+    },
+    {
+      "search": "words",
+      "split": "test",
+      "questions": 20,
+      "rightNoteFirst": 0.25,
+      "rightNoteInTop4": 0.5,
+      "quietWhenNothingFits": 0,
+      "wrongNotesPerQuestion": 1.38
+    },
+    {
+      "search": "meaning",
+      "split": "tune",
+      "questions": 20,
+      "rightNoteFirst": 0.688,
+      "rightNoteInTop4": 0.875,
+      "quietWhenNothingFits": 1,
+      "wrongNotesPerQuestion": 2.19
+    },
+    {
+      "search": "meaning",
+      "split": "test",
+      "questions": 20,
+      "rightNoteFirst": 0.688,
+      "rightNoteInTop4": 0.875,
+      "quietWhenNothingFits": 0.75,
+      "wrongNotesPerQuestion": 1.69
+    },
+    {
+      "search": "both",
+      "split": "tune",
+      "questions": 20,
+      "rightNoteFirst": 0.688,
+      "rightNoteInTop4": 0.875,
+      "quietWhenNothingFits": 1,
+      "wrongNotesPerQuestion": 2.19
+    },
+    {
+      "search": "both",
+      "split": "test",
+      "questions": 20,
+      "rightNoteFirst": 0.688,
+      "rightNoteInTop4": 0.875,
+      "quietWhenNothingFits": 0.75,
+      "wrongNotesPerQuestion": 1.69
+    }
+  ],
+  "misses": [
+    "[tune] website address no longer exists, ENOTFOUND → links, domain, redirect, script (want domain)",
+    "[tune] process killed, OOM → nothing (want memory)",
+    "[tune] huge number of pageviews from a single location, no sales → reddit, script (want bots)",
+    "[tune] visits dropped to nothing but the site loads normally → reddit, links, script, billing (want script)",
+    "[tune] after switching hosting company the site opens the old version → billing, links, domain, dns (want dns)",
+    "[test] site name cannot be resolved, did we forget to pay for it → billing, domain, payment, links (want domain)",
+    "[test] viral thread sends thousands of people → nothing (want reddit)",
+    "[test] suspicious automated crawling of product prices → slowquery, bots (want bots)",
+    "[test] no events recorded since yesterday, homepage answers 200 → newsletter, dns (want script)",
+    "[test] not found errors on articles since the new design → script, links, reddit (want links)",
+    "[test] calendar invite shows the wrong time zone → dns (want nothing)"
+  ]
+}

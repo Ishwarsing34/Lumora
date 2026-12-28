@@ -87,4 +87,16 @@ test.describe("public pages", () => {
     expect(health.status()).toBe(200);
     expect(await health.json()).toMatchObject({ status: "ok" });
   });
+
+  test("agent results are public and say what was measured", async ({
+    page,
+  }) => {
+    await page.goto("/results");
+    await expect(
+      page.getByRole("heading", { name: "How good is the agent?" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: /Script, no AI 60% 60%/ }),
+    ).toBeVisible();
+  });
 });

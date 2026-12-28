@@ -8,11 +8,13 @@ import {
 import prisma from "@/lib/db";
 import type { DateRange } from "@/lib/stats/range";
 import { z } from "zod";
+import { searchMemory } from "./memory";
 import { probe } from "./monitoring";
 
 /**
- * Everything the AI agent can do. All read-only, all limited to one project:
- * the project id comes from the signed run token, never from the model.
+ * Everything the AI agent can do. All read-only. The project comes from the
+ * signed run token, never from the model. Memory also covers what the same
+ * owner wrote about their other sites.
  */
 const HOUR = 3_600_000;
 const WEEK = 168 * HOUR;
@@ -67,11 +69,16 @@ export const agentToolSchema = z.discriminatedUnion("tool", [
   }),
   z.object({ tool: z.literal("get_page_health"), args: z.object({ hours }) }),
   z.object({ tool: z.literal("get_history"), args: z.object({}) }),
+  z.object({
+    tool: z.literal("search_memory"),
+    args: z.object({ query: z.string().trim().min(1).max(300) }),
+  }),
 ]);
 export type AgentToolCall = z.infer<typeof agentToolSchema>;
 
 export async function runAgentTool(
-  project: { id: string; domain: string },
+  project: { id: string; domain: string; ownerId: string },
+  incidentId: string,
   call: AgentToolCall,
 ): Promise<Record<string, unknown>> {
   switch (call.tool) {
@@ -135,6 +142,15 @@ export async function runAgentTool(
           views: m._count._all,
         })),
       };
+    }
+    case "search_memory": {
+      const memories = await searchMemory({
+        ownerId: project.ownerId,
+        projectId: project.id,
+        query: call.args.query,
+        exceptIncidentId: incidentId,
+      });
+      return { memories };
     }
     case "get_history": {
       const [checks, incidents, lastEvent] = await Promise.all([

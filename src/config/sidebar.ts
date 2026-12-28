@@ -1,4 +1,4 @@
-import { FolderGit2, Settings, Siren } from "lucide-react";
+import { BookOpen, FolderGit2, Settings, Siren } from "lucide-react";
 
 interface SidebarLinkItem {
   href: string;
@@ -19,6 +19,12 @@ const sidebarLinks: SidebarLinkItem[] = [
     icon: Siren,
     label: "Incidents",
     pattern: /^\/incidents/,
+  },
+  {
+    href: "/runbooks",
+    icon: BookOpen,
+    label: "Runbooks",
+    pattern: /^\/runbooks/,
   },
   {
     href: "/settings",

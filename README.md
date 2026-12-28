@@ -146,10 +146,49 @@ flowchart LR
 - **Rules detect, AI explains.** Detection is plain code: two failed checks in a row, or traffic compared with the same hour in earlier weeks. Alerts still go out if the AI provider is down or no key is set.
 - **Claims are checked by code.** Each claim must name the tool result it came from, and its numbers must appear there. If not, the report goes back to the model. After two failed attempts, unproven claims are removed and confidence drops to low. This checks figures, not reasoning, so the cause is still the model's judgement.
 - **The agent holds no database access.** It gets a signed pass that lasts 10 minutes and covers one site and one investigation. All tools are read-only and run inside Lumora.
+- **Memory (RAG).** Owners write what fixed an incident, and keep runbooks. The agent searches both, links the ones it used, and must confirm the cause with live data. More in [Memory](#memory).
 - **Bring your own key.** Users pick any provider and model in Settings → AI models: Claude, OpenAI, Gemini, OpenRouter, Groq, Mistral, xAI, or any service that follows OpenAI's chat format. The model must support tools. Keys are encrypted with AES-256-GCM, bound to their owner, and never shown, logged or put in the step history. The agent service receives the key for the length of one run.
 - **Spending limit.** The agent checks the remaining monthly budget before each model call. Costs are estimates from list prices, or from the prices the user enters for other models.
 - **Custom addresses are untrusted too.** They must use `https`, and both services refuse to connect to private networks or follow redirects, so a key can't be forwarded and internal services can't be reached.
 - **Site text is untrusted.** Page names and referrers can contain instructions aimed at the model. It's told to treat them as data, and it has nothing to misuse: no write tools, and no address outside your own site.
+
+### Memory
+
+The agent's `search_memory` tool finds past fixes and runbooks by meaning:
+
+- **Storage:** 384-number vectors in Postgres with `pgvector`. Each search compares one owner's notes exactly, so it needs no vector index and can't return another owner's.
+- **Search model:** `bge-small-en-v1.5`, a small open-source model that runs inside the agent service. Users need no extra key. Its files are pinned to one version and checked by SHA-256.
+- **Error codes** such as `ENOTFOUND` are also matched exactly and listed first.
+- **If the agent service is down,** notes are still saved and found by plain word search. They get their vectors on the next search.
+- **Numbers never come from memory.** Visitor counts are always SQL queries. RAG is only for text.
+
+`pnpm eval:retrieval` measures the real search on 40 labelled questions about 16 notes. These are the 20 questions kept aside while choosing the settings:
+
+| Search            | Right note first | Right note in top 4 | Stays quiet when nothing fits |
+| ----------------- | ---------------- | ------------------- | ----------------------------- |
+| Words only        | 25%              | 50%                 | 0 of 4                        |
+| Meaning (shipped) | 69%              | 88%                 | 3 of 4                        |
+
+It's a small set written by the project's own author, so treat it as a check against getting worse, not as proof of accuracy elsewhere. It did change the design: ranking both searches together, the usual advice, put the right note first less often (56%) than meaning alone.
+
+### How good is it?
+
+`agent/evals/` runs the real graph, prompt, tools and fact checker on **30 simulated incidents** with known causes: outages, traffic spikes and visits that stopped. Scores appear at `/results`.
+
+- **Fixed rules decide the score,** not another AI. The agent names a cause type and the scorer compares it.
+- **With and without memory,** to show whether RAG helps. Five incidents have a fix the owner wrote down before, such as "restart the service called kiln-web", which no model could guess.
+- **Traps:** two incidents come with an old note about the same symptom and a different cause.
+- **Honesty:** one incident can't be explained by the data, and being sure about it counts as wrong.
+
+```bash
+pnpm eval:agent                          # the scripted baseline, free
+
+# A real model. Spends your money: --budget stops it (default $2)
+EVAL_API_KEY=... pnpm eval:agent --provider anthropic --model claude-opus-5-6 \
+  --input-price 4 --output-price 20 --budget 3
+```
+
+The scripted baseline, which only looks at whether the site loads, gets **18 of 30**. That is the floor. **No AI model has been scored yet.**
 
 **Try it without a key:** set `AGENT_PRACTICE_MODEL="true"`, start the agent (step 6 below), and choose **Practice (no key)** in Settings → AI models. It runs the real tools on real data, but follows a script instead of an AI model.
 
@@ -157,12 +196,12 @@ flowchart LR
 
 ### Prerequisites
 
-| Tool           | Version                   | Notes                                                                       |
-| -------------- | ------------------------- | --------------------------------------------------------------------------- |
-| Node.js        | ≥ 20 (22 LTS recommended) |                                                                             |
-| pnpm           | 10                        | `corepack enable` or `npm i -g pnpm`                                        |
-| Docker Desktop | any recent                | runs the local PostgreSQL. You can also use your own Postgres 14+ instance. |
-| Git            |                           |                                                                             |
+| Tool           | Version                   | Notes                                                                            |
+| -------------- | ------------------------- | -------------------------------------------------------------------------------- |
+| Node.js        | ≥ 20 (22 LTS recommended) |                                                                                  |
+| pnpm           | 10                        | `corepack enable` or `npm i -g pnpm`                                             |
+| Docker Desktop | any recent                | runs the local PostgreSQL. You can also use your own Postgres 14+ with pgvector. |
+| Git            |                           |                                                                                  |
 
 ### 1. Clone and install
 
@@ -189,7 +228,7 @@ The defaults already point to the Docker database and enable the local demo logi
 ### 3. Start PostgreSQL
 
 ```bash
-pnpm db:up            # docker compose up -d --wait db  → Postgres 16 on localhost:5439
+pnpm db:up            # docker compose up -d --wait db  → Postgres 16 + pgvector on localhost:5439
 ```
 
 ### 4. Create the schema and load demo data
@@ -307,6 +346,8 @@ curl -H "Authorization: Bearer lm_xxxxxxxx" \
 | `pnpm agent:setup`          | Install the Python agent                                             |
 | `pnpm agent`                | Start the agent service on port 8000                                 |
 | `pnpm agent:test`           | Agent tests (pytest, no key needed)                                  |
+| `pnpm eval:agent`           | Score the agent on 30 simulated incidents                            |
+| `pnpm eval:retrieval`       | Measure memory search (needs the agent running)                      |
 | `pnpm db:up`                | Start Postgres in Docker                                             |
 | `pnpm db:migrate`           | Apply Prisma migrations                                              |
 | `pnpm db:seed`              | Load demo data                                                       |
@@ -395,7 +436,7 @@ pnpm test:e2e                                   # in another (Playwright)
 
 ### Vercel
 
-1. Create a managed Postgres database (Neon, Supabase, Vercel Postgres, etc.) and set `DATABASE_URL`.
+1. Create a managed Postgres database with `pgvector` (Neon and Supabase include it) and set `DATABASE_URL`.
 2. Set `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`, the Google keys and `NEXT_PUBLIC_APP_URL`.
 3. Leave the build command empty. `vercel.json` runs `vercel-build`, which applies migrations on production deploys, then builds.
 4. Add `https://<your-domain>/api/auth/callback/google` to your Google OAuth redirect URIs.

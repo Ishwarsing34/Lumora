@@ -7,6 +7,7 @@ test.describe("Incident agent", () => {
     demoUser,
   }) => {
     test.skip(!process.env.AGENT_URL, "needs the agent service");
+    test.setTimeout(180_000);
     const name = `Broken shop ${uid()}`;
     const project = await prisma.project.create({
       data: {
@@ -46,6 +47,41 @@ test.describe("Incident agent", () => {
         page.getByText("Every claim matches its source"),
       ).toBeVisible();
       await expect(page.getByText("scripted, not AI")).toBeVisible();
+
+      // Tell it what fixed this. The next time, it remembers.
+      await page
+        .getByRole("textbox", { name: "What fixed it?" })
+        .fill("The domain had expired. Renewed it at the registrar.");
+      await page.getByRole("button", { name: "Save note" }).click();
+      await expect(
+        page.getByText("The agent will remember this", { exact: false }),
+      ).toBeVisible();
+      const first = await prisma.incident.findFirstOrThrow({
+        where: { projectId: project.id },
+      });
+      await expect
+        .poll(() =>
+          prisma.memoryChunk.count({ where: { incidentId: first.id } }),
+        )
+        .toBe(1);
+      await prisma.incident.update({
+        where: { id: first.id },
+        data: { status: "resolved", resolvedAt: new Date(), openKey: null },
+      });
+      await page.goto("/incidents");
+      await row.getByRole("button", { name: "Check now" }).click();
+      await page
+        .getByRole("listitem")
+        .filter({ hasText: `${name} is down` })
+        .filter({ hasNotText: "Resolved" })
+        .getByRole("link")
+        .click();
+      await expect(page.getByText("From your own notes")).toBeVisible({
+        timeout: 60_000,
+      });
+      await expect(
+        page.getByRole("link", { name: `${name} is down` }),
+      ).toHaveAttribute("href", `/incidents/${first.id}`);
     } finally {
       await prisma.project.delete({ where: { id: project.id } });
       await prisma.aiCredential.deleteMany({ where: { userId: demoUser.id } });
@@ -95,5 +131,34 @@ test.describe("Incident agent", () => {
     expect(
       (await request.post("/api/agent/tools", { data: {} })).status(),
     ).toBe(401);
+  });
+
+  test("runbooks can be written, edited and deleted", async ({
+    authedPage: page,
+    prisma,
+    demoUser,
+  }) => {
+    const title = `If checkout fails ${uid()}`;
+    try {
+      await page.goto("/runbooks");
+      await page.getByRole("button", { name: "New runbook" }).click();
+      await page.getByLabel("Title").fill(title);
+      await page.getByLabel("What to do").fill("Check the payment provider.");
+      await page.getByRole("button", { name: "Save runbook" }).click();
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+      await page.getByRole("button", { name: `Edit ${title}` }).click();
+      await page.getByLabel("What to do").fill("Call the bank.");
+      await page.getByRole("button", { name: "Save runbook" }).click();
+      await expect(page.getByText("Call the bank.")).toBeVisible();
+
+      page.on("dialog", (d) => d.accept());
+      await page.getByRole("button", { name: `Delete ${title}` }).click();
+      await expect(page.getByRole("heading", { name: title })).toBeHidden();
+    } finally {
+      await prisma.runbook.deleteMany({
+        where: { ownerId: demoUser.id, title },
+      });
+    }
   });
 });

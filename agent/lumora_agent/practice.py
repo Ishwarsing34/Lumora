@@ -39,11 +39,37 @@ class PracticeModel(BaseChatModel):
                 tool_calls=[
                     _call("get_traffic", hours=24),
                     _call("get_breakdown", dimension="source", hours=24),
+                    _call("search_memory", query=self._symptoms(messages)),
                 ],
             )
         else:
             reply = AIMessage("", tool_calls=[_call("submit_report", **self._report(messages))])
         return ChatResult(generations=[ChatGeneration(message=reply)])
+
+    @staticmethod
+    def _cause_type(site: dict[str, Any]) -> str:
+        """Only looks at the site itself, so it's a fair floor for real models to beat."""
+        error, status = str(site.get("error") or ""), site.get("status") or 0
+        if "ENOTFOUND" in error:
+            return "domain_not_found"
+        if "CERT" in error:
+            return "certificate"
+        if "Timed out" in error:
+            return "timeout"
+        if error:
+            return "connection_failed"
+        if status >= 500:
+            return "server_error"
+        return "page_missing" if status in (404, 410) else "unknown"
+
+    @staticmethod
+    def _symptoms(messages: list[BaseMessage]) -> str:
+        for m in messages:
+            if isinstance(m, ToolMessage) and m.name == "check_site":
+                site = json.loads(m.text).get("result", {})
+                if not site.get("ok"):
+                    return f"Website down {site.get('error') or site.get('status') or ''}"
+        return "Unusual change in traffic"
 
     @staticmethod
     def _report(messages: list[BaseMessage]) -> dict[str, Any]:
@@ -77,7 +103,10 @@ class PracticeModel(BaseChatModel):
                     "source": source_id,
                 }
             )
+        _, memory = found.get("search_memory", ("", {}))
+        known = (memory.get("memories") or [None])[0]
         no_dns = "ENOTFOUND" in str(site.get("error"))
+        tip = "Look at the top source and see what changed there."
         return {
             "summary": "The site can't be reached right now."
             if down
@@ -87,12 +116,14 @@ class PracticeModel(BaseChatModel):
             else "The web server is not answering properly."
             if down
             else "A change in traffic, not an outage.",
+            "causeType": PracticeModel._cause_type(site),
             "confidence": "medium" if no_dns else "low",
             "evidence": evidence,
+            "usedMemory": [known["ref"]] if known else [],
             "suggestedActions": [
                 "Check that the domain hasn't expired and its DNS records are correct.",
                 "Check your hosting provider's status page.",
             ]
             if down
-            else ["Look at the top source and see what changed there."],
+            else [tip],
         }

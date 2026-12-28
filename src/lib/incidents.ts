@@ -4,11 +4,15 @@ import { z } from "zod";
 export const agentReportSchema = z.object({
   summary: z.string().min(1).max(1200),
   likelyCause: z.string().min(1).max(1200),
+  /** Used to score the agent. Older reports don't have it. */
+  causeType: z.string().max(32).optional(),
   confidence: z.enum(["low", "medium", "high"]),
   evidence: z
     .array(z.object({ claim: z.string().max(600), source: z.string().max(64) }))
     .max(12),
   suggestedActions: z.array(z.string().max(400)).max(6),
+  /** Past incidents and runbooks it relied on, like "incident:abc" */
+  usedMemory: z.array(z.string().max(80)).max(4).default([]),
 });
 export type AgentReport = z.infer<typeof agentReportSchema>;
 

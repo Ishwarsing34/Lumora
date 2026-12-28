@@ -5,6 +5,7 @@ import { Command } from "cmdk";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
+  BookOpen,
   CalendarRange,
   FolderGit2,
   Home,
@@ -198,6 +199,12 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                     onSelect={() => run(() => router.push("/incidents"))}
                   >
                     Incidents
+                  </Item>
+                  <Item
+                    icon={<BookOpen />}
+                    onSelect={() => run(() => router.push("/runbooks"))}
+                  >
+                    Runbooks
                   </Item>
                   <Item
                     icon={<Settings />}

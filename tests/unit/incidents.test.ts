@@ -115,6 +115,7 @@ describe("alert emails", () => {
         confidence: "low",
         evidence: [],
         suggestedActions: [],
+        usedMemory: [],
       },
     });
     expect(html).not.toContain("<img");

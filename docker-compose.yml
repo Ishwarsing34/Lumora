@@ -5,7 +5,7 @@
 
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     ports:
       - "5439:5432"
@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: analytics
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgvector-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d analytics"]
       interval: 5s
@@ -78,4 +78,4 @@ services:
       AGENT_PRACTICE_MODEL: ${AGENT_PRACTICE_MODEL:-false}
 
 volumes:
-  pgdata:
+  pgvector-data:

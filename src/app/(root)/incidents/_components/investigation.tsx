@@ -43,6 +43,7 @@ const TOOL_LABEL: Record<string, string> = {
   get_breakdown: "Looked at where visits come from",
   get_page_health: "Checked page speed and missing pages",
   get_history: "Read past checks and incidents",
+  search_memory: "Searched your past fixes and runbooks",
 };
 const STEP_ICON = { thought: MessageSquare, tool: Wrench, check: CheckCheck };
 
@@ -95,7 +96,7 @@ export function Investigation({
       <Panel title="What happened" icon={<Bot />} action={button}>
         <div className="p-5" aria-live="polite">
           {run?.report ? (
-            <Report report={run.report} />
+            <Report report={run.report} memories={memoriesIn(run.steps)} />
           ) : running ? (
             <p>The agent is looking into it. Each step appears below.</p>
           ) : run ? (
@@ -139,7 +140,41 @@ export function Investigation({
   );
 }
 
-function Report({ report }: { report: AgentReport }) {
+type Memory = {
+  ref: string;
+  type: string;
+  title: string;
+  site: string | null;
+  date: string;
+};
+
+/** Everything the agent was shown from memory, by reference. */
+function memoriesIn(steps: Step[]) {
+  return new Map(
+    steps
+      .filter((s) => s.kind === "tool" && s.title === "search_memory")
+      .flatMap(
+        (s) =>
+          (s.data?.result as { memories?: Memory[] } | undefined)?.memories ??
+          [],
+      )
+      .map((m) => [m.ref, m]),
+  );
+}
+
+const memoryHref = (ref: string) => {
+  const [type, id] = ref.split(":");
+  return type === "incident" ? `/incidents/${id}` : `/runbooks#${id}`;
+};
+
+function Report({
+  report,
+  memories,
+}: {
+  report: AgentReport;
+  memories: Map<string, Memory>;
+}) {
+  const used = (report.usedMemory ?? []).flatMap((r) => memories.get(r) ?? []);
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-prose text-xl font-bold leading-snug">
@@ -171,6 +206,28 @@ function Report({ report }: { report: AgentReport }) {
               <li key={a}>{a}</li>
             ))}
           </ol>
+        </div>
+      )}
+      {used.length > 0 && (
+        <div>
+          <h4 className="text-sm font-bold">From your own notes</h4>
+          <ul className="mt-1 max-w-prose space-y-1">
+            {used.map((m) => (
+              <li key={m.ref}>
+                <Link
+                  href={memoryHref(m.ref)}
+                  className="font-bold text-signal underline underline-offset-2"
+                >
+                  {m.title}
+                </Link>{" "}
+                <span className="text-sm text-muted-foreground">
+                  {m.type === "past incident"
+                    ? `Past incident, ${m.date}`
+                    : "Runbook"}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {report.evidence.length > 0 && (

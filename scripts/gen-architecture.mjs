@@ -202,7 +202,7 @@ const pSettings = box("/settings\naccount · API keys · theme", 735, 360, 220, 
 const pDemo = box("/demo → first public share", 735, 440, 220, 50, C.violet, { size: 13 });
 const pShare = box("/share/[token]\nread-only dashboard", 735, 510, 220, 66, C.violet);
 
-const pIncidents = box("/incidents · /incidents/[id]\nalerts · report · agent steps", 735, 780, 220, 80, C.violet, { size: 13 });
+const pIncidents = box("/incidents · /incidents/[id] · /runbooks\nalerts · report · fix notes", 735, 780, 220, 80, C.violet, { size: 13 });
 
 // ③ App — API
 text("Route handlers (/api)", 990, 60, { size: 17, color: C.violet[0] });
@@ -213,10 +213,10 @@ const aV1 = box("GET /api/v1/stats\nsummary + breakdowns via API key", 990, 430,
 const aAuth = box("/api/auth/[...nextauth]\nGoogle OAuth · dev-only demo login", 990, 515, 450, 66, C.violet, { size: 14 });
 const aMisc = box("/api/health · /api/account (delete)\n/api/logs (admin)", 990, 600, 450, 66, C.violet, { size: 14 });
 
-const aIncidents = box("/api/cron/monitor · /api/incidents/[id]/investigate\n/api/agent/tools (run token) · /api/ai-credential", 990, 780, 450, 80, C.violet, { size: 14 });
+const aIncidents = box("/api/cron/monitor · /api/incidents/[id]/investigate\n/api/agent/tools (run token) · /api/ai-credential\n/api/runbooks · /api/incidents/[id]/fix", 990, 780, 450, 80, C.violet, { size: 14 });
 
 // ④ Domain
-const ucMon = box("use-cases: monitoring · investigate · alerts\nrules open incidents · AI explains them", 1535, 600, 470, 80, C.aqua, { size: 14 });
+const ucMon = box("use-cases: monitoring · investigate · alerts · memory\nrules open incidents · AI explains them", 1535, 600, 470, 80, C.aqua, { size: 14 });
 const ucDash = box("use-cases/dashboard.ts\nloadDashboard(project, range)", 1535, 245, 470, 70, C.aqua, { size: 14 });
 const daStats = box("data-access/stats.ts  (raw SQL)\nsummary · timeseries · breakdowns · live\nevents · scroll · performance (p75) · goals\nexport · sparklines", 1535, 335, 470, 120, C.aqua, { size: 14 });
 const ucProj = box("use-cases + data-access/projects.ts\nowner-scoped CRUD · project-access.ts\n(owned / shared / API-key resolution)", 1535, 475, 470, 100, C.aqua, { size: 14 });
@@ -225,12 +225,12 @@ const libSafe = box("lib/safe-fetch.ts  SSRF guard\nprivate-IP block on every re
 const libEnv = box("lib/env.ts (zod env validation)\nlib/api.ts (json · fail · requireUser)", 1535, 840, 470, 70, C.aqua, { size: 14 });
 
 // ⑤ Data
-const db = box("PostgreSQL 16  (Prisma ORM)\n\nUser · Account · Session\nProject (isPublic, shareToken)\nEvent  ← raw, indexed by\n  (projectId, createdAt)\nGoal · ApiKey (sha-256)\nPageView · Visit · … (legacy)", 2095, 160, 370, 260, C.lime, { size: 15 });
+const db = box("PostgreSQL 16 + pgvector  (Prisma ORM)\n\nUser · Account · Session\nProject (isPublic, shareToken)\nEvent  ← raw, indexed by\n  (projectId, createdAt)\nGoal · ApiKey (sha-256)\nPageView · Visit · … (legacy)", 2095, 160, 370, 260, C.lime, { size: 15 });
 const google = box("Google OAuth", 2095, 600, 370, 60, C.lime);
 const web = box("Customer websites\n(metadata + install verify)", 2095, 740, 370, 80, C.lime);
 const ddg = box("icons.duckduckgo.com\n(favicons, client-side)", 2095, 850, 370, 70, C.lime, { size: 14, dashed: true });
 
-const agent = box("agent/  (Python · FastAPI · LangGraph)\ninvestigate ⇄ tools → verify\nno database access", 2095, 950, 370, 90, C.lime, { size: 14 });
+const agent = box("agent/  (Python · FastAPI · LangGraph)\ninvestigate ⇄ tools → verify\nembeddings for memory search", 2095, 950, 370, 90, C.lime, { size: 14 });
 const llm = box("Any AI provider\n(the user's own key)", 2095, 1080, 370, 70, C.lime, { size: 14 });
 const cron = box("monitor/  Cloudflare Worker\nevery 5 minutes", 30, 910, 270, 70, C.amber, { size: 14 });
 

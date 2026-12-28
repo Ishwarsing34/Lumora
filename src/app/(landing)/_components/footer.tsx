@@ -5,6 +5,7 @@ import Link from "next/link";
 
 const links: { name: string; href: string }[] = [
   ...NAV_LINKS.map((l) => ({ name: l.name, href: l.link })),
+  { name: "Agent results", href: "/results" },
   { name: "Sign in", href: "/signin" },
   ...(siteConfig.sourceUrl
     ? [{ name: "Source", href: siteConfig.sourceUrl }]

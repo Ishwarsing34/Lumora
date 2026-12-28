@@ -36,6 +36,15 @@ export const projectInputSchema = z.object({
 });
 export type ProjectInput = z.infer<typeof projectInputSchema>;
 
+export const fixSchema = z.object({ fix: z.string().trim().max(2000) });
+
+export const runbookSchema = z.object({
+  title: z.string().trim().min(1, "Give it a title").max(120),
+  body: z.string().trim().min(1, "Write the steps").max(10_000),
+  /** Null means every site */
+  projectId: z.string().max(64).nullable(),
+});
+
 export const logInputSchema = z.object({
   message: z.string().trim().min(1).max(2000),
   level: z.enum(["info", "warn", "error"]).default("info"),

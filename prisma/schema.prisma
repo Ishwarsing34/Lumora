@@ -26,6 +26,8 @@ model User {
   BugReport    BugReport[]
   apiKeys      ApiKey[]
   aiCredential AiCredential?
+  runbooks     Runbook[]
+  memories     MemoryChunk[]
 }
 
 model Project {
@@ -39,6 +41,7 @@ model Project {
   events      Event[]
   goals       Goal[]
   monitor     Monitor?
+  runbooks    Runbook[]
   siteChecks  SiteCheck[]
   incidents   Incident[]
 
@@ -348,24 +351,62 @@ model SiteCheck {
 }
 
 model Incident {
-  id         String       @id @default(cuid())
+  id         String        @id @default(cuid())
   projectId  String
-  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   /// site_down | traffic_spike | traffic_drop
-  kind       String       @db.VarChar(32)
+  kind       String        @db.VarChar(32)
   /// open | resolved
-  status     String       @default("open") @db.VarChar(16)
-  title      String       @db.VarChar(200)
+  status     String        @default("open") @db.VarChar(16)
+  title      String        @db.VarChar(200)
   /// Numbers the detector saw when it opened the incident
   details    Json
+  /// What the owner says fixed it. This is what the agent remembers.
+  fix        String?       @db.VarChar(2000)
   /// "<projectId>:<kind>" while open, null once resolved: one open incident per kind
-  openKey    String?      @unique @db.VarChar(80)
-  startedAt  DateTime     @default(now())
+  openKey    String?       @unique @db.VarChar(80)
+  startedAt  DateTime      @default(now())
   resolvedAt DateTime?
   runs       AgentRun[]
   alerts     AlertEmail[]
+  memories   MemoryChunk[]
 
   @@index([projectId, startedAt])
+}
+
+/// A guide the owner wrote for their own sites, like "If checkout fails".
+model Runbook {
+  id        String        @id @default(cuid())
+  ownerId   String
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Null means it applies to all of the owner's sites
+  projectId String?
+  project   Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String        @db.VarChar(120)
+  body      String        @db.VarChar(10000)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  memories  MemoryChunk[]
+
+  @@index([ownerId])
+}
+
+/// A searchable piece of a runbook or of a fixed incident.
+model MemoryChunk {
+  id         String                      @id @default(cuid())
+  ownerId    String
+  owner      User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  runbookId  String?
+  runbook    Runbook?                    @relation(fields: [runbookId], references: [id], onDelete: Cascade)
+  incidentId String?
+  incident   Incident?                   @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  content    String
+  /// Null until the agent service has indexed it. Word search works meanwhile.
+  embedding  Unsupported("vector(384)")?
+
+  @@index([ownerId])
+  @@index([runbookId])
+  @@index([incidentId])
 }
 
 /// One investigation of an incident by the AI agent.

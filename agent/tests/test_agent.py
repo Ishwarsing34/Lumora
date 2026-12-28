@@ -10,12 +10,12 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from lumora_agent import main, models
+from lumora_agent import embed, main, models
 from lumora_agent.graph import MAX_TURNS, build_graph, opening_messages
 from lumora_agent.models import build_model, explain_error
 from lumora_agent.net import public_client
 from lumora_agent.report import Evidence, problems_with
-from lumora_agent.tools import LumoraTools
+from lumora_agent.tools import MEMORY, LumoraTools, tools_for
 
 SECRET = "test-secret-0123456789"
 TRAFFIC = {"current": {"pageviews": 1240}, "previous": {"pageviews": 310}}
@@ -24,6 +24,11 @@ RESULTS = {
     "get_history": {"recentChecks": []},
     "get_traffic": TRAFFIC,
     "get_breakdown": {"rows": [{"key": "reddit.com", "pageviews": 900}]},
+    "search_memory": {
+        "memories": [
+            {"ref": "incident:old", "type": "past incident", "text": "Renewed the domain."}
+        ]
+    },
 }
 
 
@@ -67,6 +72,7 @@ def submit(claim: str, source: str = "T1") -> AIMessage:
         {
             "summary": "Traffic rose.",
             "likelyCause": "A post on Reddit.",
+            "causeType": "referral",
             "confidence": "high",
             "evidence": [{"claim": claim, "source": source}],
             "suggestedActions": ["Say thanks."],
@@ -183,7 +189,13 @@ def test_a_full_run_streams_steps_then_a_report(api: TestClient):
     res = api.post("/investigate", json=job(), headers={"Authorization": f"Bearer {SECRET}"})
     events = [json.loads(line) for line in res.text.splitlines()]
     tools = [e["title"] for e in events if e.get("kind") == "tool"]
-    assert sorted(tools) == ["check_site", "get_breakdown", "get_history", "get_traffic"]
+    assert sorted(tools) == [
+        "check_site",
+        "get_breakdown",
+        "get_history",
+        "get_traffic",
+        "search_memory",
+    ]
     assert events[-1]["type"] == "report"
     assert [e["title"] for e in events if e.get("kind") == "check"] == [
         "Every claim matches its source"
@@ -311,7 +323,43 @@ def test_a_full_run_with_an_openai_style_provider(api: TestClient, monkeypatch: 
     events = [json.loads(line) for line in res.text.splitlines()]
     assert events[-1]["type"] == "report", events[-1]
     assert [e for e in events if e["type"] == "usage"][-1]["inputTokens"] > 0
-    assert len(seen[0]["tools"]) == 6
+    assert len(seen[0]["tools"]) == 7
     # Every call the model made got an answer, even the broken one
     assert [m["tool_call_id"] for m in seen[-1]["messages"] if m["role"] == "tool"] == ["c1", "c2"]
     assert "sk-mine" not in res.text
+
+
+@pytest.mark.anyio
+async def test_only_memories_it_was_shown_can_be_cited():
+    report = submit("The domain was renewed before", "T1")
+    report.tool_calls[0]["args"]["usedMemory"] = ["incident:old", "incident:made-up"]
+    state, _ = await play(ask("search_memory", {"query": "ENOTFOUND"}), report)
+    assert state["report"]["usedMemory"] == ["incident:old"]
+
+
+def test_memory_can_be_switched_off_for_comparison():
+    names = [t["function"]["name"] for t in tools_for(False)]
+    assert MEMORY not in names and len(names) == len(tools_for(True)) - 1
+    assert MEMORY not in str(opening_messages({}, memory=False)[0].content)
+    assert MEMORY in str(opening_messages({}, memory=True)[0].content)
+
+
+def test_embeddings_need_the_secret_and_a_sane_request(
+    api: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(embed, "embed_now", lambda texts, query: [[1.0, 0.0] for _ in texts])
+    headers = {"Authorization": f"Bearer {SECRET}"}
+    assert api.post("/embed", json={"texts": ["hi"]}).status_code == 401
+    ok = api.post("/embed", json={"texts": ["hi", "there"]}, headers=headers)
+    assert ok.json() == {"vectors": [[1.0, 0.0], [1.0, 0.0]]}
+    assert api.post("/embed", json={"texts": []}, headers=headers).status_code == 422
+    assert api.post("/embed", json={"texts": ["x"] * 33}, headers=headers).status_code == 422
+
+
+def test_a_tampered_model_file_is_refused(monkeypatch: pytest.MonkeyPatch, tmp_path):
+    monkeypatch.setenv("EMBED_MODEL_DIR", str(tmp_path))
+    fake = httpx.Response(200, content=b"not it", request=httpx.Request("GET", "https://x.test"))
+    monkeypatch.setattr(embed.httpx, "get", lambda *a, **k: fake)
+    with pytest.raises(RuntimeError, match="checksum"):
+        embed._file("tokenizer.json")
+    assert not list(tmp_path.iterdir())

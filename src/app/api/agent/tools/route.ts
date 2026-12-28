@@ -5,7 +5,7 @@ import { readRunToken } from "@/lib/secret-box";
 import { agentToolSchema, runAgentTool } from "@/use-cases/agent-tools";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 /** Called by the agent service, with a run token instead of a login. */
 export async function POST(req: Request) {
@@ -19,7 +19,10 @@ export async function POST(req: Request) {
     select: {
       status: true,
       incident: {
-        select: { project: { select: { id: true, domain: true } } },
+        select: {
+          id: true,
+          project: { select: { id: true, domain: true, ownerId: true } },
+        },
       },
     },
   });
@@ -35,7 +38,11 @@ export async function POST(req: Request) {
     return fail(parsed.error.issues[0]?.message ?? "Invalid tool call", 400);
   }
   try {
-    const result = await runAgentTool(run.incident.project, parsed.data);
+    const result = await runAgentTool(
+      run.incident.project,
+      run.incident.id,
+      parsed.data,
+    );
     return json({ success: true, result });
   } catch (e) {
     console.error("[agent] tool failed", parsed.data.tool, e);

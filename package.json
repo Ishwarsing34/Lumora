@@ -23,6 +23,8 @@
     "agent:setup": "uv sync --project agent",
     "agent": "uv run --directory agent --env-file ../.env uvicorn lumora_agent.main:app --port 8000",
     "agent:test": "uv run --directory agent pytest -q",
+    "eval:agent": "uv run --directory agent python -m evals.run",
+    "eval:retrieval": "vitest run --config vitest.evals.config.mts",
     "test:unit": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "docker:up": "docker compose --profile app up --build -d"

@@ -4,6 +4,7 @@ import { KIND_LABEL, type AgentReport } from "@/lib/incidents";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { FixNote } from "../_components/fix-note";
 import { IncidentStatus } from "../_components/incident-status";
 import { Investigation } from "../_components/investigation";
 import { LocalTime } from "../_components/local-time";
@@ -110,6 +111,8 @@ export default async function IncidentPage({
             : null
         }
       />
+
+      <FixNote incidentId={incident.id} fix={incident.fix} />
 
       {incident.alerts.length > 0 && (
         <section>

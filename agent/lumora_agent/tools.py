@@ -1,4 +1,4 @@
-"""Five read-only tools. They run inside Lumora, which owns the data and the rules."""
+"""Six read-only tools. They run inside Lumora, which owns the data and the rules."""
 
 from typing import Any
 
@@ -67,12 +67,32 @@ DATA_TOOLS = [
         "The latest uptime checks, past incidents, and when the last visit was recorded.",
         {},
     ),
+    _tool(
+        "search_memory",
+        "Search what this owner wrote down: how past incidents were fixed, and their runbooks. "
+        "Finds text by meaning and by exact words, so include error codes. Returns nothing when "
+        "nothing is close enough.",
+        {
+            "query": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "The symptoms in plain words, plus any error code",
+            }
+        },
+    ),
 ]
 
+MEMORY = "search_memory"
 SUBMIT = "submit_report"
 _submit_tool = convert_to_openai_tool(Report)
 _submit_tool["function"]["name"] = SUBMIT
 ALL_TOOLS = [*DATA_TOOLS, _submit_tool]
+
+
+def tools_for(memory: bool) -> list[dict[str, Any]]:
+    return ALL_TOOLS if memory else [t for t in ALL_TOOLS if t["function"]["name"] != MEMORY]
+
+
 DATA_TOOL_NAMES = {t["function"]["name"] for t in DATA_TOOLS}
 
 

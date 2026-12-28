@@ -12,6 +12,22 @@ class Evidence(BaseModel):
     source: str = Field(max_length=64, description='The "source" id of the tool result, like "T2"')
 
 
+CauseType = Literal[
+    "domain_not_found",
+    "certificate",
+    "connection_failed",
+    "timeout",
+    "server_error",
+    "page_missing",
+    "recovered",
+    "campaign",
+    "referral",
+    "bots",
+    "tracking_broken",
+    "unknown",
+]
+
+
 class Report(BaseModel):
     """Submit the finished investigation. Call this once you can explain the incident."""
 
@@ -23,10 +39,24 @@ class Report(BaseModel):
         description="What happened, in two or three plain sentences for a non-technical owner",
     )
     likelyCause: str = Field(min_length=1, max_length=1200)
+    causeType: CauseType = Field(
+        description="The closest match. domain_not_found: the name does not resolve. "
+        "certificate: HTTPS certificate problem. connection_failed: the server refuses or drops "
+        "connections. timeout: too slow to answer. server_error: answers with a 5xx error. "
+        "page_missing: answers 404 or 410. recovered: it works again and nothing explains the "
+        "failure. campaign: the owner's own marketing. referral: another site or search sent "
+        "people. bots: automated traffic. tracking_broken: the site works but visits stopped "
+        "being recorded. unknown: the data fits several causes or none"
+    )
     confidence: Literal["low", "medium", "high"]
     evidence: list[Evidence] = Field(max_length=12)
     suggestedActions: list[str] = Field(
         max_length=6, description="Concrete next steps, most useful first"
+    )
+    usedMemory: list[str] = Field(
+        default_factory=list,
+        max_length=4,
+        description='The "ref" of each search_memory result that helped, or an empty list',
     )
 
 
@@ -62,6 +92,16 @@ def problems_with(evidence: Evidence, results: dict[str, Any]) -> str | None:
         if n > 3 and not any(abs(n - k) <= max(0.5, k * 0.01) for k in known):
             return f"{n:g} does not appear in {evidence.source}."
     return None
+
+
+def known_refs(results: dict[str, Any]) -> set[str]:
+    """The memories the agent was actually shown."""
+    return {
+        m["ref"]
+        for r in results.values()
+        for m in (r.get("result") or {}).get("memories", [])
+        if isinstance(m, dict) and "ref" in m
+    }
 
 
 def as_tool_message(value: Any) -> str:
