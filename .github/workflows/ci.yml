@@ -40,6 +40,22 @@ jobs:
       - run: pnpm lint
       - run: pnpm exec vitest run tests/unit
 
+  agent:
+    name: Agent (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - run: docker build -t lumora-agent:ci .
+
   e2e:
     name: Integration + E2E (Postgres)
     runs-on: ubuntu-latest
@@ -66,8 +82,21 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Generate a session secret for this run
-        run: echo "AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Generate secrets for this run
+        run: |
+          for name in AUTH_SECRET AI_KEYS_SECRET AGENT_SECRET CRON_SECRET; do
+            echo "$name=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          done
+          echo "AGENT_URL=http://127.0.0.1:8000" >> "$GITHUB_ENV"
+          echo "LUMORA_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "AGENT_PRACTICE_MODEL=true" >> "$GITHUB_ENV"
+      - name: Start the agent service
+        working-directory: agent
+        run: |
+          pipx install uv
+          uv sync --locked
+          nohup uv run uvicorn lumora_agent.main:app --port 8000 > ../agent.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://127.0.0.1:8000/health; do sleep 1; done'
       - name: Migrate and seed (60 days keeps period-over-period tests meaningful)
         run: |
           pnpm db:migrate
@@ -83,6 +112,9 @@ jobs:
         env:
           E2E_START_SERVER: "1"
           CI: "true"
+      - name: Agent log
+        if: failure()
+        run: cat agent.log
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

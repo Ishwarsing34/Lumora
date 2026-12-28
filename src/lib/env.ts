@@ -22,6 +22,20 @@ const schema = z
           .map((e) => e.trim().toLowerCase())
           .filter(Boolean),
       ),
+    /** Encrypts users' AI provider keys. Changing it makes saved keys unreadable. */
+    AI_KEYS_SECRET: z.string().optional().default(""),
+    /** Where the Python agent service runs, and the secret it shares with us. */
+    AGENT_URL: z.string().optional().default(""),
+    AGENT_SECRET: z.string().optional().default(""),
+    /** Lets a scheduler call /api/cron/monitor. */
+    CRON_SECRET: z.string().optional().default(""),
+    RESEND_API_KEY: z.string().optional().default(""),
+    ALERT_FROM_EMAIL: z.string().optional().default(""),
+    /** Offers the scripted "practice" model, which needs no key. */
+    AGENT_PRACTICE_MODEL: z
+      .string()
+      .optional()
+      .transform((v) => v === "true"),
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),
     NEXT_PHASE: z.string().optional(),
   })
@@ -56,6 +70,9 @@ export const env = {
   googleEnabled: Boolean(
     parsed.data.AUTH_GOOGLE_ID && parsed.data.AUTH_GOOGLE_SECRET,
   ),
+  agentEnabled:
+    Boolean(parsed.data.AGENT_URL) && parsed.data.AGENT_SECRET.length >= 16,
+  aiKeysEnabled: parsed.data.AI_KEYS_SECRET.length >= 16,
   /** Passwordless demo login is never available in production builds. */
   demoLoginEnabled:
     parsed.data.NODE_ENV !== "production" && parsed.data.ENABLE_DEMO_LOGIN,

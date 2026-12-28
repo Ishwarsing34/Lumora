@@ -23,20 +23,24 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  BugReport BugReport[]
-  apiKeys   ApiKey[]
+  BugReport    BugReport[]
+  apiKeys      ApiKey[]
+  aiCredential AiCredential?
 }
 
 model Project {
-  id          String     @id @default(cuid())
-  domain      String     @unique
+  id          String      @id @default(cuid())
+  domain      String      @unique
   name        String
   description String?
   ownerId     String
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   analytics   Analytics?
   events      Event[]
   goals       Goal[]
+  monitor     Monitor?
+  siteChecks  SiteCheck[]
+  incidents   Incident[]
 
   /// Public read-only dashboard at /share/<shareToken> when isPublic
   isPublic   Boolean @default(false)
@@ -292,4 +296,122 @@ model ApiKey {
   createdAt  DateTime  @default(now())
 
   @@index([userId])
+}
+
+/// The user's own AI provider key (bring your own key), encrypted at rest.
+model AiCredential {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        String   @db.VarChar(32)
+  model           String   @db.VarChar(64)
+  /// AES-256-GCM, bound to the user id. Null for keyless providers.
+  encryptedKey    String?
+  /// Last 4 characters, the only part ever shown again
+  keyHint         String?  @db.VarChar(8)
+  monthlyLimitUsd Float    @default(5)
+  /// Investigate new incidents without being asked
+  autoRun         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+/// Opt-in monitoring for a project. No row means it is not monitored.
+model Monitor {
+  id            String    @id @default(cuid())
+  projectId     String    @unique
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uptime        Boolean   @default(true)
+  traffic       Boolean   @default(true)
+  email         Boolean   @default(true)
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+/// One uptime probe. Kept for 7 days.
+model SiteCheck {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  ok        Boolean
+  status    Int?
+  latencyMs Int
+  error     String?  @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+model Incident {
+  id         String       @id @default(cuid())
+  projectId  String
+  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// site_down | traffic_spike | traffic_drop
+  kind       String       @db.VarChar(32)
+  /// open | resolved
+  status     String       @default("open") @db.VarChar(16)
+  title      String       @db.VarChar(200)
+  /// Numbers the detector saw when it opened the incident
+  details    Json
+  /// "<projectId>:<kind>" while open, null once resolved: one open incident per kind
+  openKey    String?      @unique @db.VarChar(80)
+  startedAt  DateTime     @default(now())
+  resolvedAt DateTime?
+  runs       AgentRun[]
+  alerts     AlertEmail[]
+
+  @@index([projectId, startedAt])
+}
+
+/// One investigation of an incident by the AI agent.
+model AgentRun {
+  id           String      @id @default(cuid())
+  incidentId   String
+  incident     Incident    @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  userId       String
+  provider     String      @db.VarChar(32)
+  model        String      @db.VarChar(64)
+  /// running | done | failed
+  status       String      @default("running") @db.VarChar(16)
+  report       Json?
+  error        String?     @db.VarChar(500)
+  inputTokens  Int         @default(0)
+  outputTokens Int         @default(0)
+  costUsd      Float       @default(0)
+  startedAt    DateTime    @default(now())
+  finishedAt   DateTime?
+  steps        AgentStep[]
+
+  @@index([incidentId])
+  @@index([userId, startedAt])
+}
+
+model AgentStep {
+  id         String   @id @default(cuid())
+  runId      String
+  run        AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  seq        Int
+  /// thought | tool | check
+  kind       String   @db.VarChar(16)
+  title      String   @db.VarChar(200)
+  data       Json?
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  @@unique([runId, seq])
+}
+
+/// Record of every alert email, including ones that could not be sent.
+model AlertEmail {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  /// opened | investigated | resolved
+  kind       String   @db.VarChar(16)
+  /// sent | skipped | failed
+  status     String   @db.VarChar(16)
+  error      String?  @db.VarChar(300)
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId])
 }

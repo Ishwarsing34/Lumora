@@ -53,11 +53,29 @@ services:
       AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
       AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      AI_KEYS_SECRET: ${AI_KEYS_SECRET:-}
+      AGENT_URL: http://agent:8000
+      AGENT_SECRET: ${AGENT_SECRET:-}
+      AGENT_PRACTICE_MODEL: ${AGENT_PRACTICE_MODEL:-false}
+      CRON_SECRET: ${CRON_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_FROM_EMAIL: ${ALERT_FROM_EMAIL:-}
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  # Only the app talks to it, so no port is published
+  agent:
+    profiles: ["app"]
+    build: ./agent
+    image: lumora-agent:latest
+    restart: unless-stopped
+    environment:
+      AGENT_SECRET: ${AGENT_SECRET:-}
+      LUMORA_URL: http://app:3000
+      AGENT_PRACTICE_MODEL: ${AGENT_PRACTICE_MODEL:-false}
 
 volumes:
   pgdata:

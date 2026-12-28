@@ -3,6 +3,7 @@ import prisma from "@/lib/db";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountSettings } from "./_components/account";
+import { AiModels } from "./_components/ai-models";
 import AllLogs from "./_components/all-logs";
 import { AnimatedTabs } from "./_components/animated-tab";
 import { Issues } from "./_components/issues";
@@ -28,6 +29,7 @@ const SettingsPage = async () => {
 
   const tabs = [
     { id: "account", label: "Account" },
+    { id: "ai", label: "AI models" },
     { id: "issues", label: "Bug reports" },
     { id: "logs", label: "Changelog" },
   ];
@@ -37,7 +39,7 @@ const SettingsPage = async () => {
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold md:text-4xl">Settings</h1>
         <p className="text-muted-foreground">
-          Manage your profile, appearance, API keys and account.
+          Manage your account, AI models and API keys.
         </p>
       </div>
       <AnimatedTabs tabs={tabs} />
@@ -51,6 +53,7 @@ const SettingsPage = async () => {
           createdAt: user.createdAt.toISOString(),
         }}
       />
+      <AiModels />
       <Suspense fallback={<div className="shimmer h-40 rounded-2xl" />}>
         <AllLogs />
       </Suspense>

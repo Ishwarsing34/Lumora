@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
   Settings,
+  Siren,
   Sun,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -191,6 +192,12 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                     onSelect={() => run(() => router.push("/projects"))}
                   >
                     All projects
+                  </Item>
+                  <Item
+                    icon={<Siren />}
+                    onSelect={() => run(() => router.push("/incidents"))}
+                  >
+                    Incidents
                   </Item>
                   <Item
                     icon={<Settings />}

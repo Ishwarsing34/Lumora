@@ -20,6 +20,10 @@ tests
 .github
 .claude
 
+# separate services with their own images
+agent
+monitor
+
 # docs & VCS
 .git
 .gitignore

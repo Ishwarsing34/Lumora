@@ -27,6 +27,7 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 - [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
+- [Incident agent](#incident-agent)
 - [Local setup](#local-setup)
 - [Environment variables](#environment-variables)
 - [Adding the tracker to a website](#adding-the-tracker-to-a-website)
@@ -45,6 +46,7 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 
 | Area               | What you get                                                                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Incidents**      | Watches your sites, opens an incident when one goes down or its traffic looks unusual, and lets an [AI agent](#incident-agent) explain why.                                                      |
 | **Overview**       | Unique visitors, pageviews, bounce rate, visit duration and views per visit, each compared with the previous period. Interactive traffic chart with a ghosted previous-period line.              |
 | **Date ranges**    | 24 h, 7 d, 30 d, 90 d, 12 months or a custom range (stored in the URL, so views are shareable).                                                                                                  |
 | **Real-time**      | "Online now" badge and live panel (last 5 minutes, refreshed every 10 s).                                                                                                                        |
@@ -114,6 +116,42 @@ flowchart LR
 4. It writes an `Event` row and updates the legacy aggregate tables in a single transaction.
 5. Dashboards read only from `data-access/stats.ts`, which runs indexed aggregate queries.
 
+## Incident agent
+
+Lumora watches your websites. When one stops answering, or its traffic is far from normal, it opens an incident, emails you, and lets an AI agent work out why.
+
+```mermaid
+flowchart LR
+  S[Scheduler<br/>monitor/] --> M[Rules<br/>uptime, traffic]
+  M -->|opens| I[(Incident)]
+  I --> E[Email]
+  I --> N[Next.js]
+  N -->|run token, model, key| A[LangGraph agent<br/>agent/]
+  A -->|5 read-only tools| N
+  A -->|steps, report| N
+```
+
+Inside the agent, the graph is a loop with a check at the end:
+
+```mermaid
+flowchart LR
+  T[investigate] -->|needs data| U[act: run tools] --> T
+  T -->|submits a report| V[verify]
+  V -->|claim not backed by its source| T
+  V -->|all claims match| D[done]
+```
+
+**Design decisions**
+
+- **Rules detect, AI explains.** Detection is plain code: two failed checks in a row, or traffic compared with the same hour in earlier weeks. Alerts still go out if the AI provider is down or no key is set.
+- **Claims are checked by code.** Each claim must name the tool result it came from, and its numbers must appear there. If not, the report goes back to the model. After two failed attempts, unproven claims are removed and confidence drops to low. This checks figures, not reasoning, so the cause is still the model's judgement.
+- **The agent holds no database access.** It gets a signed pass that lasts 10 minutes and covers one site and one investigation. All tools are read-only and run inside Lumora.
+- **Bring your own key.** Users pick Claude or OpenAI in Settings → AI models. Keys are encrypted with AES-256-GCM, bound to their owner, and never shown, logged or put in the step history. The agent service receives the key for the length of one run.
+- **Spending limit.** The agent checks the remaining monthly budget before each model call. Costs are estimates from list prices.
+- **Site text is untrusted.** Page names and referrers can contain instructions aimed at the model. It's told to treat them as data, and it has nothing to misuse: no write tools, and no address outside your own site.
+
+**Try it without a key:** set `AGENT_PRACTICE_MODEL="true"`, start the agent (step 6 below), and choose **Practice (no key)** in Settings → AI models. It runs the real tools on real data, but follows a script instead of an AI model.
+
 ## Local setup
 
 ### Prerequisites
@@ -172,30 +210,47 @@ Open <http://localhost:3000>, click **Get started**, then **Continue with demo a
 
 > **Tip:** the first page load in dev mode compiles on demand and can be slow on Windows. Run `pnpm build && pnpm start` for a fast, production-like experience. The demo login is disabled in production builds, so sign in with Google or open `/demo` there.
 
-### 6. (Optional) Google sign-in
+### 6. (Optional) Incident agent
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Fill in `AI_KEYS_SECRET`, `AGENT_SECRET` and `CRON_SECRET` in `.env`, each with its own random value, then:
+
+```bash
+pnpm agent:setup      # once: installs Python 3.12 and the packages
+pnpm agent            # in a second terminal, next to the app
+```
+
+Go to **Settings → AI models** to choose a model, then to **Incidents** to turn on alerts for a site.
+
+### 7. (Optional) Google sign-in
 
 1. Create OAuth credentials in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (type: _Web application_).
 2. Add the authorised redirect URI `http://localhost:3000/api/auth/callback/google`.
 3. Put the values in `.env` as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then restart the app.
 
-### 7. Track your own local site (optional)
+### 8. Track your own local site (optional)
 
 Create a project whose domain is, for example, `localhost:5173`. Then add the snippet below to that site and check the **Site health** tab.
 
 ## Environment variables
 
-| Variable                                | Required   | Description                                                                        |
-| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | ✅         | PostgreSQL connection string                                                       |
-| `AUTH_SECRET`                           | ✅         | Secret for signing session JWTs and the daily visitor-hash salt                    |
-| `AUTH_URL`                              | ✅ in prod | Public URL of the app, no trailing slash                                           |
-| `AUTH_TRUST_HOST`                       |            | `true` behind a proxy or on Vercel                                                 |
-| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | prod       | Google OAuth. The Google button is hidden when these are unset.                    |
-| `ENABLE_DEMO_LOGIN`                     |            | `true` enables the passwordless demo login. Always off when `NODE_ENV=production`. |
-| `ADMIN_EMAILS`                          |            | Comma-separated emails that get the `ADMIN` role (can view logs)                   |
-| `NEXT_PUBLIC_APP_URL`                   | ✅         | Base URL used in install snippets                                                  |
-| `NEXT_PUBLIC_SELF_TRACK_DOMAIN`         |            | Track this dashboard with itself (the domain must exist as a project)              |
-| `NEXT_PUBLIC_SOURCE_URL`                |            | Link to your source code, shown in the footer (AGPL-3.0 §13)                       |
+| Variable                                | Required   | Description                                                                                  |
+| --------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | ✅         | PostgreSQL connection string                                                                 |
+| `AUTH_SECRET`                           | ✅         | Secret for signing session JWTs and the daily visitor-hash salt                              |
+| `AUTH_URL`                              | ✅ in prod | Public URL of the app, no trailing slash                                                     |
+| `AUTH_TRUST_HOST`                       |            | `true` behind a proxy or on Vercel                                                           |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | prod       | Google OAuth. The Google button is hidden when these are unset.                              |
+| `ENABLE_DEMO_LOGIN`                     |            | `true` enables the passwordless demo login. Always off when `NODE_ENV=production`.           |
+| `ADMIN_EMAILS`                          |            | Comma-separated emails that get the `ADMIN` role (can view logs)                             |
+| `NEXT_PUBLIC_APP_URL`                   | ✅         | Base URL used in install snippets                                                            |
+| `NEXT_PUBLIC_SELF_TRACK_DOMAIN`         |            | Track this dashboard with itself (the domain must exist as a project)                        |
+| `NEXT_PUBLIC_SOURCE_URL`                |            | Link to your source code, shown in the footer (AGPL-3.0 §13)                                 |
+| `AI_KEYS_SECRET`                        | agent      | Encrypts users' AI provider keys. Changing it makes saved keys unreadable.                   |
+| `AGENT_URL` / `AGENT_SECRET`            | agent      | Where the Python service runs, and the secret both sides share (16+ characters)              |
+| `LUMORA_URL`                            | agent      | Set on the **agent service**: where it finds Lumora                                          |
+| `CRON_SECRET`                           | alerts     | Lets the scheduler call `/api/cron/monitor`                                                  |
+| `RESEND_API_KEY` / `ALERT_FROM_EMAIL`   | email      | Sends alert emails. Without it, alerts only show in the app.                                 |
+| `AGENT_PRACTICE_MODEL`                  |            | `true` offers the scripted practice model. Set it on both services; leave off in production. |
 
 Variables are validated at startup by [`src/lib/env.ts`](src/lib/env.ts), so a misconfiguration fails fast with a clear message.
 
@@ -248,6 +303,9 @@ curl -H "Authorization: Bearer lm_xxxxxxxx" \
 | `pnpm test:unit`            | Unit tests only (no database needed)                                 |
 | `pnpm test:e2e`             | Playwright end-to-end tests against a running server                 |
 | `pnpm docker:up`            | Build and run the full stack (Postgres + migrations + app) in Docker |
+| `pnpm agent:setup`          | Install the Python agent                                             |
+| `pnpm agent`                | Start the agent service on port 8000                                 |
+| `pnpm agent:test`           | Agent tests (pytest, no key needed)                                  |
 | `pnpm db:up`                | Start Postgres in Docker                                             |
 | `pnpm db:migrate`           | Apply Prisma migrations                                              |
 | `pnpm db:seed`              | Load demo data                                                       |
@@ -271,21 +329,26 @@ pnpm test:e2e                                   # in another (Playwright)
 | Integration | `tests/integration` | The stats layer (summary, time series, breakdowns, live, events, performance) against the seeded database                                                                                                                                                                  |
 | End-to-end  | `tests/e2e`         | Public pages and `/demo`, auth redirects, security headers, tracking ingestion (valid, spoofed, bot, malformed), dashboard tabs and date ranges, the command palette, project CRUD, settings (theme and API keys with the `/api/v1/stats` round trip), and CSV/JSON export |
 
+| Agent | `agent/tests` | The LangGraph loop: claim checking, corrections, spending and turn limits, unknown tools, authentication, and keys never appearing in errors |
+
 - Production builds have no demo login, so the E2E suite signs in by minting a session cookie with `AUTH_SECRET` (see `tests/e2e/fixtures.ts`).
 - To have Playwright start the server itself, set `E2E_START_SERVER=1`. To test another URL, set `E2E_BASE_URL`.
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs three jobs on every push and pull request:
+`.github/workflows/ci.yml` runs four jobs on every push and pull request:
 
 1. **quality:** typecheck, lint and unit tests.
 2. **e2e:** a Postgres 16 service, migrations, a 60-day seed, integration tests, a production build, then the Playwright suite. The HTML report is uploaded if anything fails.
-3. **docker:** builds the runner image with layer caching and smoke-tests that the container boots and its health check reports the database.
+3. **agent:** lints and tests the Python service and builds its image.
+4. **docker:** builds the runner image with layer caching and smoke-tests that the container boots and its health check reports the database.
 
 ## Project structure
 
 ```
 ├─ .github/workflows/        ci.yml
+├─ agent/                    Python service: LangGraph agent (graph, tools, report check), tests
+├─ monitor/                  Cloudflare Worker that triggers the checks
 ├─ docs/                     architecture.excalidraw, screenshots
 ├─ prisma/                   schema.prisma, migrations/, seed.ts
 ├─ public/                   logo.svg, tracking-script.js
@@ -333,8 +396,22 @@ pnpm test:e2e                                   # in another (Playwright)
 
 1. Create a managed Postgres database (Neon, Supabase, Vercel Postgres, etc.) and set `DATABASE_URL`.
 2. Set `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`, the Google keys and `NEXT_PUBLIC_APP_URL`.
-3. Set the build command to `prisma migrate deploy && next build`.
+3. Leave the build command empty. `vercel-build` applies migrations on production deploys, then builds.
 4. Add `https://<your-domain>/api/auth/callback/google` to your Google OAuth redirect URIs.
+
+### Incident agent
+
+1. Host `agent/` anywhere that runs a container (Render, Railway, Fly.io). Set `AGENT_SECRET` and `LUMORA_URL` there.
+2. Give Lumora the same `AGENT_SECRET`, plus `AGENT_URL`, `AI_KEYS_SECRET` and `CRON_SECRET`.
+3. Set `LUMORA_URL` in `monitor/wrangler.toml`, then deploy the scheduler:
+
+```bash
+cd monitor
+npx wrangler secret put CRON_SECRET
+npx wrangler deploy
+```
+
+Any scheduler works, as long as it calls `/api/cron/monitor` with `Authorization: Bearer <CRON_SECRET>`.
 
 ### Docker
 

@@ -1,0 +1,12 @@
+# Deploy:  npx wrangler deploy
+# Secret:  npx wrangler secret put CRON_SECRET   (same value as Lumora's)
+name = "lumora-monitor"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+LUMORA_URL = "https://lumora-analytics.vercel.app"
+
+# Every 5 minutes. Each run wakes the database, so check your plan's limits.
+[triggers]
+crons = ["*/5 * * * *"]

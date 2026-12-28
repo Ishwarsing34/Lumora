@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "lint": "next lint",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
@@ -19,6 +20,9 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "diagram": "node scripts/gen-architecture.mjs",
+    "agent:setup": "uv sync --project agent",
+    "agent": "uv run --directory agent --env-file ../.env uvicorn lumora_agent.main:app --port 8000",
+    "agent:test": "uv run --directory agent pytest -q",
     "test:unit": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "docker:up": "docker compose --profile app up --build -d"
