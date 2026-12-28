@@ -13,12 +13,12 @@ export default function NotFound() {
       description="The page you're looking for doesn't exist, was moved, or the share link was turned off."
       actions={
         <>
-          <Button asChild variant="aurora">
+          <Button asChild variant="lamp">
             <Link href="/projects">
               <LayoutDashboard /> Go to dashboard
             </Link>
           </Button>
-          <Button asChild variant="glass">
+          <Button asChild variant="outline">
             <Link href="/">
               <ArrowLeft /> Back home
             </Link>

@@ -35,9 +35,7 @@ const SettingsPage = async () => {
   return (
     <div className="flex w-full flex-col gap-6 p-4 md:p-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-          Settings
-        </h1>
+        <h1 className="text-3xl font-bold md:text-4xl">Settings</h1>
         <p className="text-muted-foreground">
           Manage your profile, appearance, API keys and account.
         </p>

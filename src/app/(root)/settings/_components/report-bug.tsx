@@ -12,7 +12,6 @@ import axios from "axios";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useModal } from "@/store/store";
-import { Bug } from "lucide-react";
 import { useState, useCallback, memo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -75,25 +74,20 @@ export const CreateBugReportModal = memo(() => {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Report New Bug
-            <span>
-              <Bug size={16} className="font-normal" />
-            </span>
           </DialogTitle>
-          <div className="px-4 h-full">
-            <div className="flex flex-col items-start gap-2 mt-2 py-2 border-border border-b">
+          <div className="h-full px-4 text-left">
+            <div className="mt-3 flex flex-col items-stretch gap-3">
               <Input
-                style={{ fontSize: "24px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-full font-medium text-foreground placeholder:text-[24px] placeholder:text-muted-foreground"
+                className="h-11 text-base"
                 placeholder="Bug title"
                 name="title"
                 value={data.title}
                 onChange={handleChange}
               />
             </div>
-            <div className="mt-4">
+            <div className="mt-3 pb-2">
               <Textarea
-                style={{ fontSize: "14px" }}
-                className="bg-transparent px-2 py-1 border-0 outline-0 h-[320px] font-medium text-foreground placeholder:text-[14px] placeholder:text-muted-foreground resize-none"
+                className="h-32 resize-none text-base"
                 placeholder="Describe the bug..."
                 name="description"
                 value={data.description}
@@ -102,16 +96,16 @@ export const CreateBugReportModal = memo(() => {
             </div>
           </div>
         </DialogHeader>
-        <DialogFooter className="px-2 pt-3 border-border border-t">
+        <DialogFooter className="px-4 pt-3 border-border border-t">
           <button
             onClick={onClose}
-            className="bg-card hover:bg-muted px-6 py-0 rounded-lg w-fit h-8 text-foreground text-xs"
+            className="h-9 w-fit rounded-lg px-4 text-sm font-bold hover:bg-muted"
           >
             Cancel
           </button>
           <button
             onClick={onSubmit}
-            className="bg-primary hover:bg-primary/90 px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="h-9 w-fit rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/85"
           >
             {creating ? "Creating..." : "Create Report"}
           </button>

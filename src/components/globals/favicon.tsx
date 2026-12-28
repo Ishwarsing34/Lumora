@@ -4,7 +4,7 @@ import { faviconUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-/** Site favicon with a graceful gradient-initial fallback when the icon can't be loaded. */
+/** Site favicon with a lettered fallback when the icon can't be loaded. */
 export function Favicon({
   domain,
   size = 16,
@@ -21,7 +21,7 @@ export function Favicon({
         aria-hidden
         style={{ width: size, height: size, fontSize: Math.max(8, size * 0.5) }}
         className={cn(
-          "inline-grid shrink-0 place-items-center rounded-md bg-gradient-to-br from-aurora-violet to-aurora-coral font-semibold uppercase text-white",
+          "inline-grid shrink-0 place-items-center rounded-md bg-lamp font-bold uppercase text-lamp-ink",
           className,
         )}
       >

@@ -3,6 +3,7 @@
 import { formatNumber } from "@/components/motion";
 import type { SeriesPoint } from "@/data-access/stats";
 import { format } from "date-fns";
+import { useTheme } from "next-themes";
 import {
   Area,
   AreaChart,
@@ -13,12 +14,28 @@ import {
   YAxis,
 } from "recharts";
 import type { MetricKey } from "./kpi-strip";
-import { useAuroraColors } from "./shared";
+import { useChartColors } from "./shared";
 
 const LABEL: Record<MetricKey, string> = {
   visitors: "Visitors",
   pageviews: "Pageviews",
 };
+
+export function TrafficLegend({ metric }: { metric: MetricKey }) {
+  const other: MetricKey = metric === "visitors" ? "pageviews" : "visitors";
+  return (
+    <p className="flex items-center gap-4 text-sm">
+      <span className="flex items-center gap-1.5">
+        <span className="h-3 w-4 rounded-[3px] border-t-2 border-ink bg-lamp" />
+        {LABEL[metric]}
+      </span>
+      <span className="flex items-center gap-1.5 text-muted-foreground">
+        <span className="w-4 border-t-2 border-dashed border-signal" />
+        {LABEL[other]}
+      </span>
+    </p>
+  );
+}
 
 export function TrafficChart({
   series,
@@ -29,10 +46,9 @@ export function TrafficChart({
   metric: MetricKey;
   granularity: "hour" | "day" | "week";
 }) {
-  const c = useAuroraColors();
-  const main = metric === "visitors" ? c.aqua : c.violet;
+  const c = useChartColors();
+  const dark = useTheme().resolvedTheme === "dark";
   const other: MetricKey = metric === "visitors" ? "pageviews" : "visitors";
-  const otherColor = metric === "visitors" ? c.violet : c.aqua;
 
   const fmtTick = (iso: string) =>
     format(new Date(iso), granularity === "hour" ? "HH:mm" : "MMM d");
@@ -57,24 +73,7 @@ export function TrafficChart({
           data={series}
           margin={{ top: 8, right: 24, left: 0, bottom: 0 }}
         >
-          <defs>
-            <linearGradient id="fill-main" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={main} stopOpacity={0.45} />
-              <stop offset="100%" stopColor={main} stopOpacity={0} />
-            </linearGradient>
-            <filter id="glow" height="300%" width="300%" x="-100%" y="-100%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <CartesianGrid
-            vertical={false}
-            stroke={c.border}
-            strokeDasharray="3 6"
-          />
+          <CartesianGrid vertical={false} stroke={c.border} />
           <XAxis
             dataKey="bucket"
             tickFormatter={fmtTick}
@@ -86,7 +85,7 @@ export function TrafficChart({
             tick={{
               fill: c.muted,
               fontSize: 11,
-              fontFamily: "var(--font-mono)",
+              fontFamily: "var(--tabular)",
             }}
           />
           <YAxis
@@ -98,19 +97,15 @@ export function TrafficChart({
             tick={{
               fill: c.muted,
               fontSize: 11,
-              fontFamily: "var(--font-mono)",
+              fontFamily: "var(--tabular)",
             }}
           />
           <Tooltip
-            cursor={{
-              stroke: main,
-              strokeOpacity: 0.4,
-              strokeDasharray: "4 4",
-            }}
+            cursor={{ stroke: c.ink, strokeWidth: 1.5 }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
-                <div className="glass rounded-xl px-3 py-2 text-xs shadow-2xl">
-                  <p className="mb-1.5 font-medium">{fmtFull(String(label))}</p>
+                <div className="sticker rounded-xl px-3 py-2 text-sm">
+                  <p className="mb-1.5 font-bold">{fmtFull(String(label))}</p>
                   {(["visitors", "pageviews"] as MetricKey[]).map((k) => (
                     <p
                       key={k}
@@ -118,14 +113,14 @@ export function TrafficChart({
                     >
                       <span className="flex items-center gap-1.5 text-muted-foreground">
                         <span
-                          className="size-2 rounded-full"
+                          className="size-2.5 rounded-sm"
                           style={{
-                            background: k === "visitors" ? c.aqua : c.violet,
+                            background: k === metric ? c.lamp : c.signal,
                           }}
                         />
                         {LABEL[k]}
                       </span>
-                      <span className="font-mono tabular">
+                      <span className="tabular">
                         {formatNumber(Number(payload[0].payload[k]), {
                           compact: false,
                         })}
@@ -137,31 +132,25 @@ export function TrafficChart({
             }
           />
           <Area
-            type="monotone"
-            dataKey={other}
-            stroke={otherColor}
-            strokeOpacity={0.35}
-            strokeWidth={1.5}
-            strokeDasharray="4 4"
-            fill="none"
-            animationDuration={900}
-          />
-          <Area
             key={metric}
             type="monotone"
             dataKey={metric}
-            stroke={main}
-            strokeWidth={2.5}
-            fill="url(#fill-main)"
-            filter="url(#glow)"
-            activeDot={{
-              r: 5,
-              strokeWidth: 2,
-              stroke: main,
-              fill: "hsl(var(--background))",
-            }}
-            animationDuration={1200}
+            stroke={c.ink}
+            strokeWidth={2}
+            fill={c.lamp}
+            fillOpacity={dark ? 0.28 : 0.75}
+            activeDot={{ r: 5, strokeWidth: 2, stroke: c.ink, fill: c.lamp }}
+            animationDuration={700}
             animationEasing="ease-out"
+          />
+          <Area
+            type="monotone"
+            dataKey={other}
+            stroke={c.signal}
+            strokeWidth={1.75}
+            strokeDasharray="4 4"
+            fill="none"
+            animationDuration={700}
           />
         </AreaChart>
       </ResponsiveContainer>

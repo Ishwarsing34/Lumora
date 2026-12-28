@@ -1,26 +1,23 @@
-import { Audience, Privacy } from "./_components/audience";
 import CTA from "./_components/cta";
 import FAQ from "./_components/faq";
-import Perks from "./_components/features";
 import Hero from "./_components/hero";
 import HowItWorks from "./_components/how-it-works";
+import LightsOn from "./_components/lights-on";
+import Privacy from "./_components/privacy";
 import Questions from "./_components/questions";
-import Story from "./_components/story";
+import Tour from "./_components/tour";
 
-const HomePage = () => {
-  return (
-    <div className="relative flex w-full flex-col overflow-x-hidden">
-      <Hero />
-      <Story />
-      <Questions />
-      <Perks />
-      <Audience />
-      <HowItWorks />
-      <Privacy />
-      <FAQ />
-      <CTA />
-    </div>
-  );
-};
+const HomePage = () => (
+  <div className="flex w-full flex-col overflow-x-clip">
+    <Hero />
+    <LightsOn />
+    <Questions />
+    <Tour />
+    <HowItWorks />
+    <Privacy />
+    <FAQ />
+    <CTA />
+  </div>
+);
 
 export default HomePage;

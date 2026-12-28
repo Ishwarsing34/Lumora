@@ -17,7 +17,7 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 
 </div>
 
-![Lumora dashboard (dark theme)](docs/screenshots/dashboard-dark.png)
+![Lumora landing page](docs/screenshots/landing.png)
 
 ---
 
@@ -61,11 +61,11 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 
 ## Screenshots
 
-| Landing                                                           | Projects                                              |
-| ----------------------------------------------------------------- | ----------------------------------------------------- |
-| ![Landing page](docs/screenshots/landing-dark.png)                | ![Projects grid](docs/screenshots/projects-dark.png)  |
-| **Dashboard (light)**                                             | **Command palette**                                   |
-| ![Dashboard in light theme](docs/screenshots/dashboard-light.png) | ![Command palette](docs/screenshots/palette-dark.png) |
+| Landing                                       | Projects                                         |
+| --------------------------------------------- | ------------------------------------------------ |
+| ![Landing page](docs/screenshots/landing.png) | ![Projects grid](docs/screenshots/projects.png)  |
+| **Dashboard (light)**                         | **Dashboard (dark)**                             |
+| ![Dashboard](src/assets/dashboard-light.png)  | ![Dark dashboard](src/assets/dashboard-dark.png) |
 
 ## Tech stack
 
@@ -73,7 +73,7 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 - **Data:** PostgreSQL 16 with Prisma 6. Statistics are computed with parameterised raw SQL (`Prisma.sql`) over a raw `Event` table.
 - **Auth:** NextAuth (Auth.js) v5 with JWT sessions: Google OAuth, plus a passwordless demo login that only works in development
 - **UI:** Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, cmdk, d3-geo + TopoJSON for the world map
-- **Design system "Aurora Noir":** HSL design tokens, five accent hues (violet, aqua, coral, lime, amber), Satoshi + Instrument Serif + JetBrains Mono
+- **Design system "Lamplight":** ink on paper with one accent (lamp yellow), solid outlines, hard offset shadows on anything pressable, light and dark themes. Satoshi for everything, JetBrains Mono for code. Tokens live in `src/app/globals.css`
 - **Quality:** Vitest (unit + integration against a seeded database), Playwright, ESLint, Prettier, Husky + lint-staged
 
 ## Architecture
@@ -300,12 +300,12 @@ pnpm test:e2e                                   # in another (Playwright)
 │  │  └─ api/                track, project/*, keys, v1/stats, auth, health, account …
 │  ├─ components/
 │  │  ├─ dashboard/          KPI strip, chart, breakdowns, map, insights, health, setup
-│  │  ├─ motion/             Reveal, CountUp, AuroraBackground, SpotlightCard …
+│  │  ├─ motion/             Reveal, CountUp, LiveDot
 │  │  └─ ui/                 shadcn/ui primitives
 │  ├─ data-access/           database queries (stats.ts, projects.ts)
 │  ├─ use-cases/             application logic (dashboard.ts, projects.ts)
 │  ├─ lib/                   env, api helpers, validation, rate limit, safe fetch, visitor hash, geo
-│  ├─ config/                site.ts (branding), nav, FAQ, features
+│  ├─ config/                site.ts (branding), nav, FAQ, sidebar
 │  ├─ auth.ts / auth.config.ts / middleware.ts
 └─ tests/                    unit/, integration/, e2e/
 ```

@@ -25,10 +25,10 @@ export default function RootError({
       footnote={error.digest ? `Reference: ${error.digest}` : undefined}
       actions={
         <>
-          <Button variant="aurora" onClick={reset}>
+          <Button variant="lamp" onClick={reset}>
             <RotateCcw /> Try again
           </Button>
-          <Button asChild variant="glass">
+          <Button asChild variant="outline">
             <Link href="/">
               <Home /> Home
             </Link>

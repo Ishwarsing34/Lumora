@@ -42,7 +42,7 @@ function CopyButton({
   return (
     <Button
       size="sm"
-      variant="glass"
+      variant="outline"
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setDone(true);
@@ -50,7 +50,7 @@ function CopyButton({
         setTimeout(() => setDone(false), 1600);
       }}
     >
-      {done ? <Check className="text-aurora-lime" /> : <Copy />} {label}
+      {done ? <Check className="text-good" /> : <Copy />} {label}
     </Button>
   );
 }
@@ -70,16 +70,16 @@ export function InstallPanel({
   const Status = ({ ok, label }: { ok: boolean; label: string }) => (
     <li className="flex items-center gap-2 text-sm">
       {ok ? (
-        <Check className="size-4 text-aurora-lime" />
+        <Check className="size-4 text-good" />
       ) : (
-        <XCircle className="size-4 text-aurora-coral" />
+        <XCircle className="size-4 text-bad" />
       )}
       {label}
     </li>
   );
 
   return (
-    <Panel hue="violet" title="Install tracking" icon={<Plug />}>
+    <Panel title="Install tracking" icon={<Plug />}>
       <div className="flex flex-col gap-4 p-4">
         <p className="text-sm text-muted-foreground">
           Paste this into the{" "}
@@ -87,24 +87,24 @@ export function InstallPanel({
           every page. It is under 4 KB, sets no cookies and works with
           single-page apps.
         </p>
-        <div className="group relative overflow-hidden rounded-xl border bg-background/60 p-4 font-mono text-[12.5px] leading-relaxed">
-          <span className="text-aurora-coral">&lt;script</span>{" "}
-          <span className="text-aurora-amber">defer</span>{" "}
-          <span className="text-aurora-amber">data-domain</span>=
-          <span className="text-aurora-lime">&quot;{domain}&quot;</span>{" "}
-          <span className="text-aurora-amber">src</span>=
-          <span className="text-aurora-lime">
+        <div className="group relative overflow-hidden rounded-xl border slab p-4 font-mono text-[12.5px] leading-relaxed">
+          <span className="text-slab-muted">&lt;script</span>{" "}
+          <span className="text-slab-muted">defer</span>{" "}
+          <span className="text-slab-muted">data-domain</span>=
+          <span className="text-lamp">&quot;{domain}&quot;</span>{" "}
+          <span className="text-slab-muted">src</span>=
+          <span className="text-lamp">
             &quot;{origin}/tracking-script.js&quot;
           </span>
-          <span className="text-aurora-coral">&gt;&lt;/script&gt;</span>
-          <div className="absolute right-2 top-2 opacity-0 transition group-hover:opacity-100">
+          <span className="text-slab-muted">&gt;&lt;/script&gt;</span>
+          <div className="absolute right-2 top-2 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100">
             <CopyButton text={snippet} />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton text={snippet} label="Copy snippet" />
           <CopyButton text={custom} label="Copy custom event" />
-          <Button size="sm" variant="aurora" onClick={run} disabled={loading}>
+          <Button size="sm" variant="lamp" onClick={run} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />}{" "}
             Verify installation
           </Button>
@@ -113,7 +113,7 @@ export function InstallPanel({
           <motion.ul
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="glass flex flex-col gap-1.5 rounded-xl p-3"
+            className="panel flex flex-col gap-1.5 rounded-xl p-3"
           >
             <Status
               ok={data.reachable}
@@ -183,7 +183,7 @@ export function SharePanel({
   };
 
   return (
-    <Panel hue="aqua" title="Share dashboard" icon={<Share2 />}>
+    <Panel title="Share dashboard" icon={<Share2 />}>
       <div className="flex flex-col gap-4 p-4">
         <label className="flex cursor-pointer items-center justify-between gap-4">
           <span>
@@ -201,14 +201,14 @@ export function SharePanel({
             onClick={() => update(!isPublic)}
             className={cn(
               "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-              isPublic ? "bg-aurora-aqua" : "bg-muted",
+              isPublic ? "bg-good" : "bg-muted-foreground/50",
             )}
           >
             <motion.span
               layout
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
               className={cn(
-                "absolute top-0.5 size-5 rounded-full bg-white shadow",
+                "absolute top-0.5 size-5 rounded-full bg-white",
                 isPublic ? "right-0.5" : "left-0.5",
               )}
             />
@@ -220,8 +220,8 @@ export function SharePanel({
             animate={{ opacity: 1, height: "auto" }}
             className="flex flex-col gap-2"
           >
-            <div className="glass flex items-center gap-2 rounded-lg px-3 py-2">
-              <Link2 className="size-4 shrink-0 text-aurora-aqua" />
+            <div className="panel flex items-center gap-2 rounded-lg px-3 py-2">
+              <Link2 className="size-4 shrink-0 text-signal" />
               <span className="truncate font-mono text-xs">{url}</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -258,18 +258,18 @@ export function ExportPanel({
 }) {
   const base = `/api/project/${projectId}/export?${query}${shareToken ? `&token=${shareToken}` : ""}`;
   return (
-    <Panel hue="amber" title="Export data" icon={<FileDown />}>
+    <Panel title="Export data" icon={<FileDown />}>
       <div className="flex flex-col gap-3 p-4">
         <p className="text-sm text-muted-foreground">
           Download raw events for the selected date range (up to 50,000 rows).
         </p>
         <div className="flex gap-2">
-          <Button size="sm" variant="glass" asChild>
+          <Button size="sm" variant="outline" asChild>
             <a href={`${base}&format=csv`} download>
               <FileDown /> CSV
             </a>
           </Button>
-          <Button size="sm" variant="glass" asChild>
+          <Button size="sm" variant="outline" asChild>
             <a href={`${base}&format=json`} download>
               <FileDown /> JSON
             </a>

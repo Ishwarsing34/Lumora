@@ -25,13 +25,11 @@ const useIsoLayoutEffect =
 type RevealProps = HTMLMotionProps<"div"> & {
   delay?: number;
   y?: number;
-  blur?: boolean;
 };
 
 export function Reveal({
   delay = 0,
-  y = 16,
-  blur = true,
+  y = 10,
   className,
   children,
   ...rest
@@ -39,12 +37,10 @@ export function Reveal({
   const reduce = useReducedMotion();
   return (
     <motion.div
-      initial={
-        reduce ? false : { opacity: 0, y, filter: blur ? "blur(6px)" : "none" }
-      }
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
       {...rest}
     >
@@ -183,73 +179,9 @@ export function CountUp({
   }, [value, inView, armed]);
 
   return (
-    <span ref={ref} className={cn("tabular", className)}>
+    <span ref={ref} className={className}>
       {text}
     </span>
-  );
-}
-
-/* ───────────── Aurora background: slow drifting colour fields ───────────── */
-
-export function AuroraBackground({
-  className,
-  intensity = 1,
-}: {
-  className?: string;
-  intensity?: number;
-}) {
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden",
-        className,
-      )}
-    >
-      <div
-        className="absolute -left-[10%] -top-[20%] h-[60vmax] w-[60vmax] rounded-full bg-aurora-violet blur-[120px] animate-aurora-1"
-        style={{ opacity: 0.28 * intensity }}
-      />
-      <div
-        className="absolute -right-[15%] top-[5%] h-[50vmax] w-[50vmax] rounded-full bg-aurora-aqua blur-[130px] animate-aurora-2"
-        style={{ opacity: 0.18 * intensity }}
-      />
-      <div
-        className="absolute bottom-[-25%] left-[25%] h-[45vmax] w-[45vmax] rounded-full bg-aurora-coral blur-[140px] animate-aurora-3"
-        style={{ opacity: 0.14 * intensity }}
-      />
-      <div className="absolute inset-0 bg-grid" />
-    </div>
-  );
-}
-
-/* ───────────── Spotlight card: radial glow follows the cursor ───────────── */
-
-export function SpotlightCard({
-  className,
-  children,
-  hue = "var(--aurora-violet)",
-  ...rest
-}: React.HTMLAttributes<HTMLDivElement> & { hue?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  return (
-    <div
-      ref={ref}
-      onMouseMove={(e) => {
-        const r = ref.current?.getBoundingClientRect();
-        if (!r) return;
-        ref.current!.style.setProperty("--x", `${e.clientX - r.left}px`);
-        ref.current!.style.setProperty("--y", `${e.clientY - r.top}px`);
-      }}
-      style={{ ["--spot" as string]: hue }}
-      className={cn(
-        "spotlight rounded-2xl border bg-card/70 backdrop-blur-sm",
-        className,
-      )}
-      {...rest}
-    >
-      {children}
-    </div>
   );
 }
 
@@ -257,7 +189,7 @@ export function SpotlightCard({
 
 export function LiveDot({
   className,
-  color = "bg-aurora-lime",
+  color = "bg-good",
 }: {
   className?: string;
   color?: string;

@@ -51,11 +51,7 @@ export const Issues = () => {
   }, []);
 
   return (
-    <Card
-      className={`bg-transparent border border-border ${
-        activeTab !== "issues" ? "hidden" : ""
-      }`}
-    >
+    <Card className={`${activeTab !== "issues" ? "hidden" : ""}`}>
       <CardHeader>
         <CardTitle className="text-foreground">Bug Reports</CardTitle>
         <CardDescription>Report issues and track their status.</CardDescription>
@@ -80,10 +76,10 @@ export const Issues = () => {
                     style={{
                       color:
                         report.status === "isResolved"
-                          ? "#10B981"
+                          ? "hsl(var(--good))"
                           : report.status === "inProgress"
-                            ? "#F59E0B"
-                            : "#9CA3AF",
+                            ? "hsl(var(--warn))"
+                            : "hsl(var(--muted-foreground))",
                     }}
                   />
                   <div>
@@ -99,10 +95,10 @@ export const Issues = () => {
                 <div
                   className={`px-2 py-1 rounded font-medium text-xs ${
                     report.status === "isResolved"
-                      ? "bg-green-500/10 text-green-500"
+                      ? "bg-good/10 text-good"
                       : report.status === "inProgress"
-                        ? "bg-amber-500/10 text-amber-500"
-                        : "bg-gray-500/10 text-gray-500"
+                        ? "bg-warn/10 text-warn"
+                        : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {report.status === "inProgress"

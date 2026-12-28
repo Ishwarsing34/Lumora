@@ -54,7 +54,7 @@ export function AccountSettings({
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel hue="violet" title="Profile" icon={<UserRound />}>
+      <Panel title="Profile" icon={<UserRound />}>
         <dl className="grid grid-cols-[120px_1fr] gap-y-3 p-5 text-sm">
           <dt className="text-muted-foreground">Name</dt>
           <dd>{user.name ?? "—"}</dd>
@@ -62,7 +62,7 @@ export function AccountSettings({
           <dd className="font-mono text-xs leading-5">{user.email}</dd>
           <dt className="text-muted-foreground">Role</dt>
           <dd>
-            <span className="rounded-full bg-aurora-violet/15 px-2 py-0.5 text-xs text-aurora-violet">
+            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-bold">
               {user.role}
             </span>
           </dd>
@@ -77,7 +77,7 @@ export function AccountSettings({
         </dl>
       </Panel>
 
-      <Panel hue="amber" title="Appearance" icon={<Palette />}>
+      <Panel title="Appearance" icon={<Palette />}>
         <div className="grid grid-cols-3 gap-3 p-5">
           {[
             { id: "light", label: "Light", icon: Sun },
@@ -91,7 +91,7 @@ export function AccountSettings({
               className={cn(
                 "flex flex-col items-center gap-2 rounded-xl border p-4 text-sm transition",
                 mounted && theme === t.id
-                  ? "border-aurora-amber/60 bg-aurora-amber/10 text-foreground"
+                  ? "border-line bg-lamp font-bold text-lamp-ink"
                   : "text-muted-foreground hover:border-foreground/20 hover:text-foreground",
               )}
             >
@@ -151,7 +151,7 @@ function ApiKeys() {
   };
 
   return (
-    <Panel hue="aqua" title="API keys" icon={<KeyRound />}>
+    <Panel title="API keys" icon={<KeyRound />}>
       <div className="flex flex-col gap-4 p-5">
         <p className="text-sm text-muted-foreground">
           Read-only access to{" "}
@@ -176,7 +176,7 @@ function ApiKeys() {
             placeholder="Key name, e.g. Grafana"
             className="max-w-xs"
           />
-          <Button type="submit" variant="aurora" size="sm" className="h-9">
+          <Button type="submit" variant="lamp" size="sm" className="h-9">
             <Plus /> Create key
           </Button>
         </form>
@@ -185,9 +185,9 @@ function ApiKeys() {
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col gap-2 rounded-xl border border-aurora-lime/40 bg-aurora-lime/10 p-3"
+            className="flex flex-col gap-2 rounded-xl border border-good/40 bg-good/10 p-3"
           >
-            <p className="text-xs font-medium text-aurora-lime">
+            <p className="text-xs font-medium text-good">
               Copy this key now — it won&apos;t be shown again.
             </p>
             <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ function ApiKeys() {
               </code>
               <Button
                 size="sm"
-                variant="glass"
+                variant="outline"
                 onClick={async () => {
                   await navigator.clipboard.writeText(fresh);
                   setCopied(true);
@@ -209,7 +209,7 @@ function ApiKeys() {
           </motion.div>
         )}
 
-        <ul className="divide-y divide-border/60 rounded-xl border">
+        <ul className="divide-y divide-border rounded-xl border">
           {keys.length === 0 && (
             <li className="p-4 text-center text-sm text-muted-foreground">
               No API keys yet.
@@ -217,7 +217,7 @@ function ApiKeys() {
           )}
           {keys.map((k) => (
             <li key={k.id} className="flex items-center gap-3 p-3 text-sm">
-              <KeyRound className="size-4 text-aurora-aqua" />
+              <KeyRound className="size-4 text-signal" />
               <span className="font-medium">{k.name}</span>
               <code className="font-mono text-xs text-muted-foreground">
                 {k.prefix}…
@@ -232,7 +232,7 @@ function ApiKeys() {
                 variant="ghost"
                 aria-label={`Revoke ${k.name}`}
                 onClick={() => revoke(k.id)}
-                className="size-8 hover:text-aurora-coral"
+                className="size-8 hover:text-bad"
               >
                 <Trash2 />
               </Button>
@@ -248,7 +248,7 @@ function DangerZone({ email }: { email: string }) {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <Panel hue="coral" title="Danger zone" icon={<AlertTriangle />}>
+    <Panel title="Danger zone" icon={<AlertTriangle />}>
       <div className="flex flex-col gap-3 p-5">
         <p className="text-sm text-muted-foreground">
           Permanently delete your account, all projects and every recorded

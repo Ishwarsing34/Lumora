@@ -32,7 +32,7 @@ export function RangePicker({ current }: { current: string }) {
       <div
         role="radiogroup"
         aria-label="Date range"
-        className="glass relative flex items-center rounded-xl p-1"
+        className="panel relative flex items-center rounded-xl p-1"
       >
         {RANGE_PRESETS.map((r) => {
           const active = current === r;
@@ -47,7 +47,7 @@ export function RangePicker({ current }: { current: string }) {
                 go({ range: r, from: null, to: null });
               }}
               className={cn(
-                "relative z-10 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
+                "relative z-10 rounded-lg px-3 py-1.5 text-sm font-bold tabular transition-colors",
                 active
                   ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -56,8 +56,8 @@ export function RangePicker({ current }: { current: string }) {
               {active && (
                 <motion.span
                   layoutId="range-pill"
-                  className="absolute inset-0 -z-10 rounded-lg bg-primary shadow-[0_4px_20px_-4px_hsl(var(--aurora-violet)/0.8)]"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-primary"
+                  transition={{ type: "spring", bounce: 0, duration: 0.25 }}
                 />
               )}
               {r.toUpperCase()}
@@ -86,7 +86,7 @@ export function RangePicker({ current }: { current: string }) {
             e.preventDefault();
             if (from && to) go({ range: null, from, to });
           }}
-          className="glass flex items-center gap-1.5 rounded-xl p-1 text-xs"
+          className="panel flex items-center gap-1.5 rounded-xl p-1 text-xs"
         >
           <input
             type="date"
@@ -94,7 +94,7 @@ export function RangePicker({ current }: { current: string }) {
             value={from}
             max={to || undefined}
             onChange={(e) => setFrom(e.target.value)}
-            className="rounded-md bg-transparent px-2 py-1 font-mono outline-none"
+            className="rounded-md bg-transparent px-2 py-1 tabular outline-none"
           />
           <span className="text-muted-foreground">→</span>
           <input
@@ -103,7 +103,7 @@ export function RangePicker({ current }: { current: string }) {
             value={to}
             min={from || undefined}
             onChange={(e) => setTo(e.target.value)}
-            className="rounded-md bg-transparent px-2 py-1 font-mono outline-none"
+            className="rounded-md bg-transparent px-2 py-1 tabular outline-none"
           />
           <button
             type="submit"

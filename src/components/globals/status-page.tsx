@@ -1,5 +1,4 @@
-import { AuroraBackground } from "@/components/motion";
-import Image from "next/image";
+import { Logo } from "@/components/globals/logo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -27,35 +26,25 @@ export function StatusPage({
           : "relative grid min-h-[70vh] place-items-center px-6"
       }
     >
-      {fullScreen && <AuroraBackground intensity={0.6} />}
       <div className="relative z-10 flex max-w-lg flex-col items-center text-center">
         {fullScreen && (
-          <Link
-            href="/"
-            className="mb-10 flex items-center gap-2"
-            aria-label="Lumora home"
-          >
-            <Image src="/logo.svg" width={32} height={32} alt="" />
-            <span className="text-lg font-semibold tracking-tight">Lumora</span>
+          <Link href="/" className="mb-10" aria-label="Lumora home">
+            <Logo />
           </Link>
         )}
         <p
           aria-hidden
-          className="text-aurora select-none font-serif text-[clamp(6rem,22vw,11rem)] italic leading-none"
+          className="select-none rounded-3xl bg-lamp px-8 text-[clamp(6rem,20vw,10rem)] font-bold leading-[1.1] tracking-[-0.05em] text-lamp-ink"
         >
           {code}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
-          {title}
-        </h1>
+        <h1 className="mt-8 text-3xl font-bold md:text-4xl">{title}</h1>
         <p className="mt-3 text-muted-foreground">{description}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {actions}
         </div>
         {footnote && (
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
-            {footnote}
-          </p>
+          <p className="mt-6 text-xs text-muted-foreground">{footnote}</p>
         )}
       </div>
     </main>

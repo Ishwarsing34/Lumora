@@ -37,7 +37,7 @@ export function EventsPanel({ events }: { events: EventRow[] }) {
   const custom = events.filter((e) => e.type === "event");
   const max = Math.max(1, ...custom.map((e) => e.count));
   return (
-    <Panel hue="violet" title="Custom events" icon={<Zap />}>
+    <Panel title="Custom events" icon={<Zap />}>
       {custom.length ? (
         <ul className="flex flex-col gap-1 p-2">
           {custom.map((e, i) => (
@@ -47,13 +47,13 @@ export function EventsPanel({ events }: { events: EventRow[] }) {
             >
               <motion.span
                 aria-hidden
-                className="absolute inset-y-0 left-0 rounded-lg bg-aurora-violet/15"
+                className="absolute inset-y-0 left-0 rounded-[4px] bg-marker"
                 initial={{ width: 0 }}
                 animate={{ width: `${(e.count / max) * 100}%` }}
                 transition={{ delay: i * 0.04, duration: 0.7 }}
               />
               <span className="relative">{e.name}</span>
-              <span className="relative flex gap-4 font-mono text-xs tabular">
+              <span className="relative flex gap-4 text-xs tabular">
                 <span className="text-muted-foreground">
                   {formatNumber(e.visitors)} uniq
                 </span>
@@ -123,7 +123,6 @@ export function GoalsPanel({
 
   return (
     <Panel
-      hue="lime"
       title="Goals & conversions"
       icon={<Target />}
       action={
@@ -146,7 +145,7 @@ export function GoalsPanel({
             e.preventDefault();
             add();
           }}
-          className="flex flex-wrap items-center gap-2 border-b border-border/60 p-3"
+          className="flex flex-wrap items-center gap-2 border-b border-border p-3"
         >
           <Input
             placeholder="Goal name"
@@ -177,7 +176,7 @@ export function GoalsPanel({
         </motion.form>
       )}
       {goals.length ? (
-        <ul className="flex flex-col divide-y divide-border/60">
+        <ul className="flex flex-col divide-y divide-border">
           {goals.map((g, i) => (
             <li key={g.id} className="group flex items-center gap-4 px-4 py-3">
               <div className="relative size-12 shrink-0">
@@ -195,7 +194,7 @@ export function GoalsPanel({
                     cy="18"
                     r="15.5"
                     fill="none"
-                    className="stroke-aurora-lime"
+                    className="stroke-lamp"
                     strokeWidth="3"
                     strokeLinecap="round"
                     initial={{ pathLength: 0 }}
@@ -207,27 +206,27 @@ export function GoalsPanel({
                     }}
                   />
                 </svg>
-                <span className="absolute inset-0 grid place-items-center font-mono text-[10px] tabular">
+                <span className="absolute inset-0 grid place-items-center text-xs tabular">
                   {g.rate}%
                 </span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{g.name}</p>
-                <p className="truncate font-mono text-xs text-muted-foreground">
+                <p className="truncate tabular text-xs text-muted-foreground">
                   {g.kind === "event" ? "event" : "visit"} · {g.value}
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-mono text-sm tabular">
+                <p className="text-sm tabular">
                   <CountUp value={g.conversions} />
                 </p>
-                <p className="text-[10px] text-muted-foreground">conversions</p>
+                <p className="text-xs text-muted-foreground">conversions</p>
               </div>
               {editable && (
                 <button
                   aria-label={`Delete goal ${g.name}`}
                   onClick={() => remove(g.id)}
-                  className="rounded-md p-1 text-muted-foreground opacity-0 transition hover:text-aurora-coral group-hover:opacity-100 focus:opacity-100"
+                  className="rounded-md p-1 text-muted-foreground opacity-0 transition hover:text-bad group-hover:opacity-100 focus:opacity-100"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -256,7 +255,7 @@ export function ScrollFunnel({
   sessions: number;
 }) {
   return (
-    <Panel hue="amber" title="Scroll depth" icon={<ScrollText />}>
+    <Panel title="Scroll depth" icon={<ScrollText />}>
       {scroll.length ? (
         <div className="flex h-[240px] items-end gap-3 p-5">
           {[25, 50, 75, 90].map((d, i) => {
@@ -269,9 +268,9 @@ export function ScrollFunnel({
                 key={d}
                 className="flex h-full flex-1 flex-col items-center justify-end gap-2"
               >
-                <span className="font-mono text-xs tabular">{pct}%</span>
+                <span className="text-xs tabular">{pct}%</span>
                 <motion.div
-                  className="w-full rounded-t-xl bg-gradient-to-t from-aurora-amber/30 to-aurora-amber"
+                  className="w-full rounded-t-md border-[1.5px] border-b-0 border-line bg-lamp"
                   initial={{ height: 0 }}
                   animate={{ height: `${Math.max(pct, 2)}%` }}
                   transition={{
@@ -280,7 +279,7 @@ export function ScrollFunnel({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 />
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="tabular text-xs text-muted-foreground">
                   {d}%
                 </span>
               </div>
@@ -301,27 +300,20 @@ export function InteractionsPanel({ events }: { events: EventRow[] }) {
   const rows = events.filter((e) => e.type !== "event");
   return (
     <Panel
-      hue="aqua"
       title="Outbound links, downloads & forms"
       icon={<MousePointerClick />}
     >
       {rows.length ? (
-        <ul className="flex flex-col divide-y divide-border/60">
+        <ul className="flex flex-col divide-y divide-border">
           {rows.map((e) => (
             <li
               key={e.type + e.name}
               className="flex items-center gap-3 px-4 py-2.5 text-sm"
             >
               <span
-                className={cn(
-                  "rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
-                  e.type === "outbound_click" &&
-                    "bg-aurora-aqua/15 text-aurora-aqua",
-                  e.type === "download" &&
-                    "bg-aurora-amber/15 text-aurora-amber",
-                  e.type === "form_submit" &&
-                    "bg-aurora-violet/15 text-aurora-violet",
-                )}
+                className={
+                  "rounded-md bg-muted px-1.5 py-0.5 text-xs font-bold"
+                }
               >
                 {TYPE_LABEL[e.type] ?? e.type}
               </span>
@@ -334,9 +326,7 @@ export function InteractionsPanel({ events }: { events: EventRow[] }) {
               {e.type === "download" && (
                 <Download className="size-3.5 text-muted-foreground" />
               )}
-              <span className="font-mono text-xs tabular">
-                {formatNumber(e.count)}
-              </span>
+              <span className="text-xs tabular">{formatNumber(e.count)}</span>
             </li>
           ))}
         </ul>
@@ -356,14 +346,14 @@ export function InteractionsPanel({ events }: { events: EventRow[] }) {
 const rating = (ms: number) =>
   ms <= 2500 ? "good" : ms <= 4000 ? "ok" : "poor";
 const RATING_CLS = {
-  good: "text-aurora-lime",
-  ok: "text-aurora-amber",
-  poor: "text-aurora-coral",
+  good: "text-good",
+  ok: "text-warn",
+  poor: "text-bad",
 } as const;
 const RATING_STROKE = {
-  good: "stroke-aurora-lime",
-  ok: "stroke-aurora-amber",
-  poor: "stroke-aurora-coral",
+  good: "stroke-good",
+  ok: "stroke-warn",
+  poor: "stroke-bad",
 } as const;
 
 function Gauge3({
@@ -401,7 +391,7 @@ function Gauge3({
         </svg>
         <span
           className={cn(
-            "absolute inset-x-0 bottom-6 text-center font-mono text-lg font-semibold tabular",
+            "absolute inset-x-0 bottom-6 text-center text-lg font-bold tabular",
             RATING_CLS[r],
           )}
         >
@@ -423,7 +413,7 @@ export function PerformancePanel({
 }) {
   if (!perf.overall.samples) {
     return (
-      <Panel hue="coral" title="Page load performance" icon={<Gauge />}>
+      <Panel title="Page load performance" icon={<Gauge />}>
         <EmptyState
           icon={<Gauge />}
           title="No performance samples yet"
@@ -434,12 +424,7 @@ export function PerformancePanel({
   }
   return (
     <div className="grid gap-4 lg:grid-cols-5">
-      <Panel
-        hue="coral"
-        title="Page load time"
-        icon={<Gauge />}
-        className="lg:col-span-2"
-      >
+      <Panel title="Page load time" icon={<Gauge />} className="lg:col-span-2">
         <div className="flex flex-wrap items-center justify-around gap-2 p-4">
           <Gauge3 label="Median (p50)" ms={perf.overall.p50} delay={0} />
           <Gauge3 label="p75" ms={perf.overall.p75} delay={0.1} />
@@ -452,36 +437,35 @@ export function PerformancePanel({
         </p>
       </Panel>
       <Panel
-        hue="amber"
         title="Slowest pages (p75)"
         icon={<Zap />}
         className="lg:col-span-3"
       >
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+            <tr className="text-left text-xs text-muted-foreground">
               <th className="px-4 py-2 font-normal">Page</th>
               <th className="px-2 py-2 text-right font-normal">p50</th>
               <th className="px-2 py-2 text-right font-normal">p75</th>
               <th className="px-4 py-2 text-right font-normal">p95</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/60">
+          <tbody className="divide-y divide-border">
             {perf.pages.map((p) => (
               <tr key={p.path}>
                 <td className="max-w-[220px] truncate px-4 py-2">{p.path}</td>
-                <td className="px-2 py-2 text-right font-mono text-xs tabular text-muted-foreground">
+                <td className="px-2 py-2 text-right text-xs tabular text-muted-foreground">
                   {formatMs(p.p50)}
                 </td>
                 <td
                   className={cn(
-                    "px-2 py-2 text-right font-mono text-xs font-semibold tabular",
+                    "px-2 py-2 text-right text-xs font-bold tabular",
                     RATING_CLS[rating(p.p75)],
                   )}
                 >
                   {formatMs(p.p75)}
                 </td>
-                <td className="px-4 py-2 text-right font-mono text-xs tabular text-muted-foreground">
+                <td className="px-4 py-2 text-right text-xs tabular text-muted-foreground">
                   {formatMs(p.p95)}
                 </td>
               </tr>

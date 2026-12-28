@@ -36,9 +36,9 @@ const Projects = async () => {
   }
   const sparks = await getProjectSparklines(projects.map((p) => p.id));
   return (
-    <div className="grid w-full grid-cols-1 gap-4 p-4 md:grid-cols-2 md:p-8 xl:grid-cols-3">
-      {projects.map((p, i) => (
-        <ProjectCard key={p.id} data={p} spark={sparks[p.id] ?? []} index={i} />
+    <div className="grid w-full grid-cols-1 gap-5 p-4 md:grid-cols-2 md:p-8 xl:grid-cols-3">
+      {projects.map((p) => (
+        <ProjectCard key={p.id} data={p} spark={sparks[p.id] ?? []} />
       ))}
     </div>
   );

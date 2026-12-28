@@ -27,10 +27,10 @@ export default function DashboardError({
       footnote={error.digest ? `Reference: ${error.digest}` : undefined}
       actions={
         <>
-          <Button variant="aurora" onClick={reset}>
+          <Button variant="lamp" onClick={reset}>
             <RotateCcw /> Retry
           </Button>
-          <Button asChild variant="glass">
+          <Button asChild variant="outline">
             <Link href="/projects">
               <FolderGit2 /> All projects
             </Link>

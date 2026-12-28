@@ -4,71 +4,35 @@ import { formatNumber } from "@/components/motion";
 import { Favicon } from "@/components/globals/favicon";
 import { cn } from "@/lib/utils";
 import { useModal } from "@/store/store";
-import { motion } from "framer-motion";
-import { ArrowUpRight, FilePenLine, Trash2 } from "lucide-react";
+import { FilePenLine, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-const HUES = [
-  "--aurora-violet",
-  "--aurora-aqua",
-  "--aurora-coral",
-  "--aurora-amber",
-  "--aurora-lime",
-];
-
-function Sparkline({ data, hue }: { data: number[]; hue: string }) {
-  const w = 220;
-  const h = 56;
+function Sparkline({ data }: { data: number[] }) {
   const max = Math.max(1, ...data);
-  const pts = data.map((v, i) => [
-    (i / Math.max(data.length - 1, 1)) * w,
-    h - 4 - (v / max) * (h - 10),
-  ]);
-  const line = pts
-    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`)
-    .join(" ");
-  const area = `${line} L${w},${h} L0,${h} Z`;
-  const id = `spark-${hue.slice(9)}`;
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className="h-14 w-full"
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={`hsl(var(${hue}))`} stopOpacity="0.35" />
-          <stop offset="100%" stopColor={`hsl(var(${hue}))`} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill={`url(#${id})`} />
-      <motion.path
-        d={line}
-        fill="none"
-        stroke={`hsl(var(${hue}))`}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-      />
-    </svg>
+    <div className="flex h-16 items-end gap-[3px]" aria-hidden>
+      {data.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            "flex-1 rounded-t-[3px]",
+            i === data.length - 1 ? "bg-lamp" : "bg-ink/15",
+          )}
+          style={{ height: `${Math.max(4, (v / max) * 100)}%` }}
+        />
+      ))}
+    </div>
   );
 }
 
 export const ProjectCard = ({
   data,
   spark,
-  index = 0,
 }: {
   data: Project;
   spark: number[];
-  index?: number;
 }) => {
   const { onOpen } = useModal();
-  const hue = HUES[index % HUES.length];
   const href = `/projects/${encodeURIComponent(data.domain)}`;
   const total = spark.reduce((a, b) => a + b, 0);
   const half = Math.floor(spark.length / 2);
@@ -77,40 +41,23 @@ export const ProjectCard = ({
   const delta = prev ? Math.round(((curr - prev) / prev) * 100) : null;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        delay: index * 0.06,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      whileHover={{ y: -4 }}
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
-      }}
-      style={{ ["--spot" as string]: `var(${hue})` }}
-      className="spotlight group relative flex flex-col overflow-hidden rounded-2xl border bg-card/70 backdrop-blur-sm transition-shadow hover:shadow-[0_20px_50px_-20px_hsl(var(--spot)/0.6)]"
-    >
+    <article className="panel press group relative flex flex-col rounded-2xl p-5">
       <Link
         href={href}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 rounded-2xl"
         aria-label={`Open ${data.name} analytics`}
       />
-      <div className="pointer-events-none relative z-10 flex items-start gap-3 p-5 pb-2">
-        <Favicon domain={data.domain} size={32} className="rounded-lg" />
+      <div className="pointer-events-none relative flex items-start gap-3">
+        <Favicon domain={data.domain} size={36} className="rounded-lg" />
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-1 truncate font-semibold">
+          <h2 className="truncate text-lg font-bold leading-tight">
             {data.name}
-            <ArrowUpRight className="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
           </h2>
-          <p className="truncate font-mono text-xs text-muted-foreground">
+          <p className="truncate text-sm text-muted-foreground">
             {data.domain}
           </p>
         </div>
-        <div className="pointer-events-auto flex gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+        <div className="pointer-events-auto flex gap-1">
           <button
             onClick={() => onOpen("editProject", data)}
             aria-label={`Edit ${data.name}`}
@@ -121,40 +68,36 @@ export const ProjectCard = ({
           <button
             onClick={() => onOpen("deleteProject", data)}
             aria-label={`Delete ${data.name}`}
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-aurora-coral/15 hover:text-aurora-coral"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-bad/10 hover:text-bad"
           >
             <Trash2 className="size-4" />
           </button>
         </div>
       </div>
-      <p className="pointer-events-none relative z-10 line-clamp-2 min-h-[2.5rem] px-5 text-sm text-muted-foreground">
-        {data.description || "No description provided"}
+      <p className="pointer-events-none relative mt-3 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">
+        {data.description || "No description"}
       </p>
-      <div className="pointer-events-none relative z-10 mt-3 flex items-end justify-between px-5">
+      <div className="pointer-events-none relative mt-4 grid grid-cols-[auto_1fr] items-end gap-6">
         <div>
-          <p className="font-mono text-xl font-semibold tabular">
+          <p className="text-4xl font-bold leading-none tracking-[-0.03em]">
             {formatNumber(total)}
           </p>
-          <p className="text-[11px] text-muted-foreground">
-            pageviews · 14 days
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            views in 14 days
+            {delta !== null && (
+              <span
+                className={cn(
+                  "ml-1.5 font-bold",
+                  delta >= 0 ? "text-good" : "text-bad",
+                )}
+              >
+                {delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%
+              </span>
+            )}
           </p>
         </div>
-        {delta !== null && (
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 font-mono text-[11px]",
-              delta >= 0
-                ? "bg-aurora-lime/15 text-aurora-lime"
-                : "bg-aurora-coral/15 text-aurora-coral",
-            )}
-          >
-            {delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%
-          </span>
-        )}
+        <Sparkline data={spark} />
       </div>
-      <div className="pointer-events-none relative z-10 mt-2">
-        <Sparkline data={spark} hue={hue} />
-      </div>
-    </motion.article>
+    </article>
   );
 };

@@ -39,12 +39,12 @@ function Item({
     <Command.Item
       value={value}
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors data-[selected=true]:bg-aurora-violet/15 data-[selected=true]:text-foreground [&_svg]:size-4"
+      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors data-[selected=true]:bg-lamp data-[selected=true]:text-lamp-ink [&_svg]:size-4"
     >
       {icon}
       <span className="flex-1 truncate">{children}</span>
       {shortcut && (
-        <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">
+        <kbd className="rounded border bg-muted px-1.5 font-mono text-xs">
           {shortcut}
         </kbd>
       )}
@@ -90,7 +90,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-background/60 p-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[12vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -101,7 +101,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="gradient-border glass w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl"
+            className="sticker w-full max-w-xl overflow-hidden rounded-2xl"
           >
             <Command label="Command palette" loop>
               <div className="flex items-center gap-2 border-b border-border/60 px-4">
@@ -111,7 +111,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                   placeholder="Search projects, actions…"
                   className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
-                <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+                <kbd className="rounded border bg-muted px-1.5 font-mono text-xs text-muted-foreground">
                   ESC
                 </kbd>
               </div>
@@ -123,13 +123,13 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                 {projects.length > 0 && (
                   <Command.Group
                     heading="Projects"
-                    className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
+                    className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
                   >
                     {projects.map((p) => (
                       <Item
                         key={p.domain}
                         value={`${p.name} ${p.domain}`}
-                        icon={<BarChart3 className="text-aurora-aqua" />}
+                        icon={<BarChart3 />}
                         onSelect={() =>
                           run(() =>
                             router.push(
@@ -150,7 +150,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                 {onProject && (
                   <Command.Group
                     heading="Date range"
-                    className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
+                    className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
                   >
                     {[
                       ["24h", "Last 24 hours"],
@@ -172,10 +172,10 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
 
                 <Command.Group
                   heading="Actions"
-                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
+                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
                 >
                   <Item
-                    icon={<Plus className="text-aurora-violet" />}
+                    icon={<Plus />}
                     shortcut="Ctrl M"
                     onSelect={() =>
                       run(() => {
@@ -199,13 +199,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                     Settings & API keys
                   </Item>
                   <Item
-                    icon={
-                      resolvedTheme === "dark" ? (
-                        <Sun className="text-aurora-amber" />
-                      ) : (
-                        <Moon />
-                      )
-                    }
+                    icon={resolvedTheme === "dark" ? <Sun /> : <Moon />}
                     onSelect={() =>
                       run(() =>
                         setTheme(resolvedTheme === "dark" ? "light" : "dark"),
@@ -222,7 +216,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
                     Landing page
                   </Item>
                   <Item
-                    icon={<LogOut className="text-aurora-coral" />}
+                    icon={<LogOut />}
                     onSelect={() => run(() => signOut({ redirectTo: "/" }))}
                   >
                     Sign out

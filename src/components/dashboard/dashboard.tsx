@@ -37,7 +37,7 @@ import { LiveBadge, LiveCard, useLiveVisitors } from "./live-card";
 import { RangePicker } from "./range-picker";
 import { ExportPanel, InstallPanel, SharePanel } from "./setup";
 import { EmptyState, Panel } from "./shared";
-import { TrafficChart } from "./traffic-chart";
+import { TrafficChart, TrafficLegend } from "./traffic-chart";
 import { WorldMap } from "./world-map";
 
 type Mode = "owner" | "shared";
@@ -123,7 +123,7 @@ export function Dashboard({
               size={28}
               className="rounded-md"
             />
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            <h1 className="text-3xl font-bold md:text-4xl">
               {data.project.name}
             </h1>
             <LiveBadge count={live.visitors} />
@@ -133,7 +133,7 @@ export function Dashboard({
               href={`https://${data.project.domain}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-aurora-aqua hover:underline"
+              className="font-bold text-signal hover:underline"
             >
               {data.project.domain}
             </a>
@@ -148,7 +148,7 @@ export function Dashboard({
       <div
         role="tablist"
         aria-label="Dashboard sections"
-        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b border-border/60 px-1"
+        className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b-[1.5px] border-line px-1"
       >
         {tabs.map((t) => (
           <button
@@ -159,7 +159,7 @@ export function Dashboard({
             aria-controls="dashboard-panel"
             onClick={() => setTab(t.id)}
             className={cn(
-              "relative flex shrink-0 items-center gap-1.5 px-3 pb-2.5 pt-1 text-sm transition-colors [&_svg]:size-4",
+              "relative flex shrink-0 items-center gap-1.5 px-3 pb-3 pt-1 text-[15px] font-bold transition-colors [&_svg]:size-4",
               tab === t.id
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -170,7 +170,8 @@ export function Dashboard({
             {tab === t.id && (
               <motion.span
                 layoutId="dash-tab"
-                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-aurora-violet via-aurora-aqua to-aurora-coral"
+                className="absolute inset-x-0 -bottom-[1.5px] h-1 bg-lamp"
+                transition={{ type: "spring", bounce: 0, duration: 0.25 }}
               />
             )}
           </button>
@@ -185,14 +186,14 @@ export function Dashboard({
           key={tab}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           className="flex flex-col gap-4"
         >
           {tab === "overview" && (
             <>
               {!data.hasData && mode === "owner" && (
-                <Panel hue="amber">
+                <Panel>
                   <EmptyState
                     icon={<Activity />}
                     title="Waiting for the first visitor…"
@@ -207,10 +208,10 @@ export function Dashboard({
               />
               <div className="grid gap-4 xl:grid-cols-4">
                 <Panel
-                  hue={metric === "visitors" ? "aqua" : "violet"}
                   className="xl:col-span-3"
                   title="Traffic"
                   icon={<Activity />}
+                  action={<TrafficLegend metric={metric} />}
                 >
                   <TrafficChart
                     series={data.series}
@@ -224,7 +225,6 @@ export function Dashboard({
                 <BreakdownCard
                   title="Top pages"
                   icon={<FileText />}
-                  hue="violet"
                   tabs={[
                     {
                       id: "pv",
@@ -244,7 +244,6 @@ export function Dashboard({
                 <BreakdownCard
                   title="Acquisition"
                   icon={<Link2 />}
-                  hue="aqua"
                   tabs={[
                     {
                       id: "src",
@@ -261,7 +260,6 @@ export function Dashboard({
                 <BreakdownCard
                   title="Countries"
                   icon={<MapPinned />}
-                  hue="aqua"
                   limit={9}
                   tabs={[
                     {
@@ -276,7 +274,6 @@ export function Dashboard({
               <BreakdownCard
                 title="Technology"
                 icon={<Laptop />}
-                hue="amber"
                 tabs={[
                   {
                     id: "dev",
@@ -313,28 +310,20 @@ export function Dashboard({
                   {
                     label: "Bounce rate",
                     value: `${s.bounceRate}%`,
-                    cls: "text-aurora-coral",
                   },
                   {
                     label: "Views per visit",
                     value: s.viewsPerSession.toFixed(2),
-                    cls: "text-aurora-lime",
                   },
                   {
                     label: "Sessions",
                     value: s.sessions.toLocaleString(),
-                    cls: "text-aurora-violet",
                   },
                 ].map((k) => (
                   <Panel key={k.label}>
                     <div className="p-5">
-                      <p className="text-xs text-muted-foreground">{k.label}</p>
-                      <p
-                        className={cn(
-                          "mt-2 font-mono text-3xl font-semibold tabular",
-                          k.cls,
-                        )}
-                      >
+                      <p className="text-sm font-bold">{k.label}</p>
+                      <p className="mt-2 text-4xl font-bold tracking-[-0.03em]">
                         {k.value}
                       </p>
                     </div>

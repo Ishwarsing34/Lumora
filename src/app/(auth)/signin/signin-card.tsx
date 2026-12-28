@@ -1,11 +1,12 @@
 "use client";
 
-import { AuroraBackground, LiveDot, Reveal } from "@/components/motion";
+import { Logo } from "@/components/globals/logo";
 import { Button } from "@/components/ui/button";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+const BARS = [22, 30, 26, 42, 38, 55, 48, 64, 58, 82, 70, 100];
 
 type Props = {
   googleEnabled: boolean;
@@ -37,70 +38,43 @@ export const SignInCard = ({
   return (
     <div className="grid min-h-screen w-full bg-background text-foreground lg:grid-cols-2">
       {/* brand panel */}
-      <aside className="relative hidden overflow-hidden border-r border-border/60 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <AuroraBackground intensity={1.2} />
-        <Link href="/" className="relative z-10 inline-flex items-center gap-2">
-          <Image src="/logo.svg" width={28} height={28} alt="" />
-          <span className="text-xl font-bold tracking-tight">Lumora</span>
+      <aside className="hidden flex-col justify-between bg-lamp p-12 text-lamp-ink lg:flex">
+        <Link href="/" className="self-start">
+          <Logo size={34} />
         </Link>
-
-        <div className="relative z-10 max-w-md">
-          <p className="font-serif text-5xl italic leading-[1.1] xl:text-6xl">
-            Understand your audience,{" "}
-            <span className="text-aurora pr-1">not their identity.</span>
-          </p>
-          <p className="mt-5 text-muted-foreground">
-            Cookieless, real-time analytics that you fully own.
-          </p>
-        </div>
-
-        <div className="relative z-10 h-28" aria-hidden>
-          <div className="glass absolute bottom-14 left-0 flex animate-float items-center gap-2 rounded-full px-4 py-2 text-sm">
-            <LiveDot className="size-2" />
-            <span className="font-mono">12 visitors live</span>
-          </div>
-          <div className="glass absolute bottom-0 left-40 flex animate-float items-center gap-2 rounded-full px-4 py-2 text-sm [animation-delay:-3s]">
-            <span className="font-mono text-aurora-lime">▲ 12.4%</span>
-            <span className="text-muted-foreground">this week</span>
-          </div>
+        <p className="max-w-lg text-6xl font-bold leading-[1] tracking-[-0.04em] xl:text-7xl">
+          See what happens on your website.
+        </p>
+        <div className="flex h-40 items-end gap-2" aria-hidden>
+          {BARS.map((h, i) => (
+            <span
+              key={i}
+              className={`flex-1 rounded-t-md ${i === BARS.length - 1 ? "bg-white" : "bg-lamp-ink"}`}
+              style={{ height: `${h}%` }}
+            />
+          ))}
         </div>
       </aside>
 
       {/* form panel */}
-      <main className="relative flex items-center justify-center overflow-hidden px-4 py-16">
-        <AuroraBackground className="lg:hidden" intensity={0.8} />
-        <Link
-          href="/"
-          className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 lg:hidden"
-        >
-          <Image src="/logo.svg" width={24} height={24} alt="" />
-          <span className="text-lg font-bold tracking-tight">Lumora</span>
+      <main className="relative flex items-center justify-center px-4 py-20">
+        <Link href="/" className="absolute left-5 top-5 lg:hidden">
+          <Logo />
         </Link>
 
-        <Reveal className="relative z-10 w-full max-w-sm">
-          <div className="glass gradient-border rounded-3xl p-8">
-            <Image
-              src="/logo.svg"
-              width={36}
-              height={36}
-              alt=""
-              className="mb-5"
-            />
-            <h1 className="text-3xl font-bold tracking-tight">
-              Welcome{" "}
-              <span className="text-aurora pr-1 font-serif font-normal italic">
-                back
-              </span>
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Sign in to continue to your dashboard.
+        <div className="w-full max-w-sm">
+          <div className="sticker rounded-2xl p-7 sm:p-8">
+            <h1 className="text-4xl font-bold">Welcome back</h1>
+            <p className="mt-2 text-muted-foreground">
+              Sign in to see your visitors. New here? This creates your account
+              too.
             </p>
 
             <div className="mt-7 flex flex-col gap-3">
               {errorMessage && (
                 <p
                   role="alert"
-                  className="rounded-lg border border-aurora-amber/40 bg-aurora-amber/10 p-3 text-center text-sm"
+                  className="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm"
                 >
                   {errorMessage}
                 </p>
@@ -129,9 +103,10 @@ export const SignInCard = ({
                 >
                   <Button
                     type="submit"
+                    variant="outline"
                     disabled={pending}
                     aria-busy={pending}
-                    className="h-11 w-full gap-2 bg-white text-neutral-900 hover:bg-neutral-200"
+                    className="h-12 w-full gap-2.5 text-[15px]"
                   >
                     <svg
                       className="!size-5"
@@ -172,8 +147,8 @@ export const SignInCard = ({
               {demoEnabled && (
                 <Button
                   type="button"
-                  variant="glass"
-                  className="h-11 w-full"
+                  variant="outline"
+                  className="h-12 w-full text-[15px]"
                   onClick={() => signIn("demo", { redirectTo: callbackUrl })}
                 >
                   Continue with demo account
@@ -181,11 +156,11 @@ export const SignInCard = ({
               )}
             </div>
 
-            <p className="mt-6 text-center text-xs text-muted-foreground">
+            <p className="mt-6 text-sm text-muted-foreground">
               We never sell your data and set no tracking cookies.
             </p>
           </div>
-        </Reveal>
+        </div>
       </main>
     </div>
   );

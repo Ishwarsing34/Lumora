@@ -1,4 +1,3 @@
-import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import {
   Accordion,
   AccordionContent,
@@ -7,52 +6,45 @@ import {
 } from "@/components/ui/accordion";
 import { FAQS } from "@/config/faq";
 
-const FAQ = () => {
-  return (
-    <section
-      id="faq"
-      aria-labelledby="faq-heading"
-      className="mx-auto w-full max-w-screen-xl scroll-mt-24 px-4 py-14 lg:px-20 lg:py-20"
+const FAQ = () => (
+  <section
+    id="faq"
+    aria-labelledby="faq-heading"
+    className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 pb-20 sm:px-8 lg:grid-cols-[1fr_1.9fr] lg:gap-16 lg:pb-28"
+  >
+    <div>
+      <h2
+        id="faq-heading"
+        className="text-4xl font-bold leading-[1.02] sm:text-6xl"
+      >
+        Questions
+      </h2>
+      <p className="mt-4 text-lg text-muted-foreground">
+        Simple ones first, technical ones at the end.
+      </p>
+    </div>
+    <Accordion
+      type="single"
+      collapsible
+      defaultValue="item-0"
+      className="border-t-[1.5px] border-line"
     >
-      <Reveal className="flex flex-col items-center gap-4 text-center">
-        <p className="text-sm font-semibold text-aurora-violet">
-          Common questions
-        </p>
-        <h2
-          id="faq-heading"
-          className="text-4xl font-bold tracking-tight sm:text-5xl"
+      {FAQS.map((item, i) => (
+        <AccordionItem
+          key={item.question}
+          value={`item-${i}`}
+          className="border-b-[1.5px] border-line"
         >
-          Questions?{" "}
-          <span className="text-aurora pr-1 font-serif font-normal italic">
-            Answers.
-          </span>
-        </h2>
-        <p className="max-w-xl text-muted-foreground">
-          Simple answers first. The technical ones are at the end.
-        </p>
-      </Reveal>
-
-      <Stagger className="mx-auto mt-12 max-w-3xl" stagger={0.07}>
-        <Accordion type="single" collapsible className="space-y-3">
-          {FAQS.map((item, i) => (
-            <StaggerItem key={item.question}>
-              <AccordionItem
-                value={`item-${i}`}
-                className="glass rounded-2xl border px-5 transition-colors data-[state=open]:border-aurora-violet/50"
-              >
-                <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline [&[data-state=open]>svg]:text-aurora-violet">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            </StaggerItem>
-          ))}
-        </Accordion>
-      </Stagger>
-    </section>
-  );
-};
+          <AccordionTrigger className="gap-4 py-5 text-lg font-bold decoration-lamp decoration-[3px] underline-offset-4 sm:text-xl">
+            {item.question}
+          </AccordionTrigger>
+          <AccordionContent className="max-w-2xl pb-6 text-lg leading-relaxed text-muted-foreground">
+            {item.answer}
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  </section>
+);
 
 export default FAQ;

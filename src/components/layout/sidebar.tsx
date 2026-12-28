@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Command, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
-import Image from "next/image";
+import { Logo } from "@/components/globals/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -23,16 +23,10 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
   return (
     <aside
       className={cn(
-        "relative flex h-full flex-col overflow-hidden border-r border-border/60 bg-card/40 backdrop-blur-xl transition-[width] duration-300",
+        "slab relative flex h-full flex-col overflow-hidden border-r border-slab-line transition-[width] duration-200",
         isCollapsed ? "w-[68px]" : "w-60",
       )}
     >
-      {/* subtle aurora wash */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-20 -top-20 size-56 rounded-full bg-aurora-violet/20 blur-3xl"
-      />
-
       <div
         className={cn(
           "relative flex items-center gap-2 p-4",
@@ -40,9 +34,8 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
         )}
       >
         {!isCollapsed && (
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.svg" width={26} height={26} alt="" />
-            <span className="text-lg font-semibold tracking-tight">Lumora</span>
+          <Link href="/">
+            <Logo size={28} />
           </Link>
         )}
         {!mobile && (
@@ -51,7 +44,7 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
             variant="ghost"
             onClick={toggleSidebar}
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="size-8 text-muted-foreground"
+            className="size-9 text-slab-muted hover:bg-slab-raised hover:text-slab-foreground"
           >
             {isCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
@@ -63,10 +56,10 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
           onClick={() =>
             window.dispatchEvent(new CustomEvent("open-command-palette"))
           }
-          className="glass relative mx-3 mb-3 flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-muted-foreground transition hover:text-foreground"
+          className="mx-3 mb-4 flex items-center gap-2 rounded-lg bg-slab-raised px-3 py-2 text-sm text-slab-muted transition-colors hover:text-slab-foreground"
         >
           Search or jump to…
-          <kbd className="ml-auto flex items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px]">
+          <kbd className="ml-auto flex items-center gap-0.5 rounded bg-slab px-1.5 text-xs">
             <Command className="size-2.5" />K
           </kbd>
         </button>
@@ -84,29 +77,30 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
                   title={isCollapsed ? link.label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                    "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-bold transition-colors",
                     isCollapsed && "justify-center px-0",
                     active
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      ? "text-lamp-ink"
+                      : "text-slab-muted hover:bg-slab-raised hover:text-slab-foreground",
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId={mobile ? "nav-active-m" : "nav-active"}
-                      className="absolute inset-0 -z-10 rounded-lg border border-aurora-violet/30 bg-gradient-to-r from-aurora-violet/20 to-aurora-aqua/5 shadow-[0_0_24px_-8px_hsl(var(--aurora-violet)/0.7)]"
+                      className="absolute inset-0 rounded-lg bg-lamp"
                       transition={{
                         type: "spring",
-                        bounce: 0.2,
-                        duration: 0.5,
+                        bounce: 0,
+                        duration: 0.25,
                       }}
                     />
                   )}
-                  <Icon
-                    size={16}
-                    color={active ? link.iconColor : "currentColor"}
-                  />
-                  {!isCollapsed && <span>{link.label}</span>}
+                  <span className="relative">
+                    <Icon size={18} />
+                  </span>
+                  {!isCollapsed && (
+                    <span className="relative">{link.label}</span>
+                  )}
                 </Link>
               </li>
             );
@@ -114,32 +108,32 @@ export const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
         </ul>
       </nav>
 
-      <div className="relative border-t border-border/60 p-3">
+      <div className="border-t border-slab-line p-3">
         <div
           className={cn("flex items-center gap-3", isCollapsed && "flex-col")}
         >
-          <Avatar className="size-9 ring-2 ring-aurora-violet/40">
+          <Avatar className="size-9">
             <AvatarImage src={session?.user?.image ?? undefined} alt="" />
-            <AvatarFallback className="bg-gradient-to-br from-aurora-violet to-aurora-coral text-xs font-semibold text-white">
+            <AvatarFallback className="bg-lamp text-sm font-bold text-lamp-ink">
               {name.slice(0, 1).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           {!isCollapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{name}</p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="truncate text-sm font-bold">{name}</p>
+              <p className="truncate text-xs text-slab-muted">
                 {session?.user?.email}
               </p>
             </div>
           )}
-          <ThemeToggle className="size-8 shrink-0 text-muted-foreground" />
+          <ThemeToggle className="size-9 shrink-0 text-slab-muted hover:bg-slab-raised hover:text-slab-foreground" />
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => signOut({ redirectTo: "/" })}
           className={cn(
-            "mt-2 w-full justify-start text-muted-foreground hover:text-aurora-coral",
+            "mt-2 w-full justify-start text-slab-muted hover:bg-slab-raised hover:text-slab-foreground",
             isCollapsed && "justify-center px-0",
           )}
         >

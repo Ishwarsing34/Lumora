@@ -45,10 +45,10 @@ const ICON: Record<Severity, typeof CheckCircle2> = {
   fail: XCircle,
 };
 const TONE: Record<Severity, string> = {
-  pass: "text-aurora-lime bg-aurora-lime/10",
-  info: "text-aurora-aqua bg-aurora-aqua/10",
-  warn: "text-aurora-amber bg-aurora-amber/10",
-  fail: "text-aurora-coral bg-aurora-coral/10",
+  pass: "text-good bg-good/10",
+  info: "text-signal bg-signal/10",
+  warn: "text-warn bg-warn/10",
+  fail: "text-bad bg-bad/10",
 };
 
 export function useVerify(projectId: string) {
@@ -323,15 +323,10 @@ export function HealthPanel({
       )
     : 0;
   const scoreTone =
-    score >= 85
-      ? "text-aurora-lime"
-      : score >= 60
-        ? "text-aurora-amber"
-        : "text-aurora-coral";
+    score >= 85 ? "text-good" : score >= 60 ? "text-warn" : "text-bad";
 
   return (
     <Panel
-      hue="coral"
       title="Site health"
       icon={<ShieldCheck />}
       action={
@@ -370,17 +365,10 @@ export function HealthPanel({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span
-                className={cn(
-                  "font-mono text-3xl font-semibold tabular",
-                  scoreTone,
-                )}
-              >
+              <span className={cn("text-3xl font-bold tabular", scoreTone)}>
                 {loading && !data ? "…" : score}
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                score
-              </span>
+              <span className="text-xs text-muted-foreground">score</span>
             </div>
           </div>
           <p className="text-center text-xs text-muted-foreground">
@@ -404,7 +392,7 @@ export function HealthPanel({
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.04 }}
-                  className="flex items-start gap-3 rounded-xl border border-border/60 p-3"
+                  className="flex items-start gap-3 rounded-xl border border-border p-3"
                 >
                   <span
                     className={cn(

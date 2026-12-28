@@ -13,7 +13,7 @@ export const Header = ({
     <div className="flex items-center gap-2">
       <Link
         href="/projects"
-        className="text-2xl font-semibold tracking-tight md:text-3xl"
+        className="text-3xl font-bold tracking-[-0.03em] md:text-4xl"
       >
         {title}
       </Link>

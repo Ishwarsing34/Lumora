@@ -43,9 +43,9 @@ export function useLiveVisitors(
 
 export function LiveBadge({ count }: { count: number }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-aurora-lime/30 bg-aurora-lime/10 px-3 py-1 text-xs font-medium text-aurora-lime">
+    <span className="inline-flex items-center gap-2 rounded-full bg-good/10 px-3 py-1 text-sm font-bold text-good">
       <LiveDot />
-      <span className="relative inline-flex h-4 min-w-[1ch] overflow-hidden font-mono tabular">
+      <span className="relative inline-flex h-4 min-w-[1ch] overflow-hidden tabular">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={count}
@@ -73,7 +73,6 @@ export function LiveCard({
   const max = Math.max(1, ...live.pages.map((p) => p.visitors));
   return (
     <Panel
-      hue="lime"
       title="Right now"
       icon={<Radio />}
       className={className}
@@ -85,10 +84,10 @@ export function LiveCard({
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={live.visitors}
-                initial={{ y: 16, opacity: 0, filter: "blur(4px)" }}
-                animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                initial={{ y: 16, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -16, opacity: 0 }}
-                className="font-mono text-5xl font-semibold text-aurora-lime tabular"
+                className="text-7xl font-bold tracking-[-0.04em]"
               >
                 {live.visitors}
               </motion.span>
@@ -108,14 +107,14 @@ export function LiveCard({
             </li>
           )}
           {live.pages.map((p) => (
-            <li key={p.path} className="text-xs">
+            <li key={p.path} className="text-sm">
               <div className="mb-1 flex justify-between gap-2">
                 <span className="truncate">{p.path}</span>
-                <span className="font-mono tabular">{p.visitors}</span>
+                <span className="tabular">{p.visitors}</span>
               </div>
-              <div className="h-1 overflow-hidden rounded-full bg-muted">
+              <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <motion.div
-                  className="h-full rounded-full bg-aurora-lime"
+                  className="h-full rounded-full bg-lamp"
                   initial={{ width: 0 }}
                   animate={{ width: `${(p.visitors / max) * 100}%` }}
                   transition={{ duration: 0.6 }}

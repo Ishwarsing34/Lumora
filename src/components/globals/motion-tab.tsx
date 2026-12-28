@@ -15,7 +15,7 @@ export function MotionTab({
   setActiveTab: (tabId: string) => void;
 }) {
   return (
-    <div role="tablist" className="glass flex w-fit gap-1 rounded-xl p-1">
+    <div role="tablist" className="panel flex w-fit gap-1 rounded-xl p-1">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -23,7 +23,7 @@ export function MotionTab({
           aria-selected={activeTab === tab.id}
           onClick={() => setActiveTab(tab.id)}
           className={cn(
-            "relative rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors",
+            "relative rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors",
             activeTab === tab.id
               ? "text-primary-foreground"
               : "text-muted-foreground hover:text-foreground",
@@ -32,8 +32,8 @@ export function MotionTab({
           {activeTab === tab.id && (
             <motion.span
               layoutId="motion-tab"
-              className="absolute inset-0 -z-0 rounded-lg bg-primary shadow-[0_4px_20px_-4px_hsl(var(--aurora-violet)/0.8)]"
-              transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+              className="absolute inset-0 -z-0 rounded-lg bg-primary"
+              transition={{ type: "spring", bounce: 0, duration: 0.25 }}
             />
           )}
           <span className="relative">{tab.label}</span>

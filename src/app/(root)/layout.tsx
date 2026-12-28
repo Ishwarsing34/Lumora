@@ -1,6 +1,5 @@
 import { CommandPalette } from "@/components/command-palette";
 import { ComponentWrapper } from "@/components/globals/component-wrapper";
-import { AuroraBackground } from "@/components/motion";
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { SidebarProvider } from "@/contexts/sidebar-context";
@@ -22,7 +21,6 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider>
       <div className="relative flex h-screen overflow-hidden bg-background">
-        <AuroraBackground intensity={0.35} />
         <div className="relative z-10 hidden md:block">
           <Sidebar />
         </div>

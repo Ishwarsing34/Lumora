@@ -9,7 +9,7 @@ const Provider = async ({ children }: { children: React.ReactNode }) => {
     <SessionProvider session={session}>
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         enableSystem
         disableTransitionOnChange
       >

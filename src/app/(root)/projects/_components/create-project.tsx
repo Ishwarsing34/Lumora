@@ -8,9 +8,9 @@ export const CreateProject = () => {
   const { onOpen } = useModal();
   useKeyboardShortcut();
   return (
-    <Button variant="aurora" size="sm" onClick={() => onOpen("createProject")}>
+    <Button variant="lamp" onClick={() => onOpen("createProject")}>
       <Plus /> New project
-      <kbd className="ml-1 rounded bg-white/20 px-1.5 font-mono text-[10px]">
+      <kbd className="ml-1 rounded bg-lamp-ink/10 px-1.5 text-xs max-sm:hidden">
         Ctrl M
       </kbd>
     </Button>

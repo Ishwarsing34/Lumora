@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Maximize2, Search } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { EmptyState, HUE_BG, Panel, type Hue } from "./shared";
+import { EmptyState, Panel } from "./shared";
 
 export type BreakdownTab = {
   id: string;
@@ -24,13 +24,11 @@ export type BreakdownTab = {
 
 function Rows({
   rows,
-  hue,
   renderKey,
   metric,
   total,
 }: {
   rows: BreakdownRow[];
-  hue: Hue;
   renderKey?: (key: string) => ReactNode;
   metric: "visitors" | "pageviews";
   total: number;
@@ -43,30 +41,27 @@ function Rows({
         return (
           <li
             key={r.key}
-            className="group relative flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm"
+            className="group relative flex items-center justify-between gap-3 px-2.5 py-2 text-[15px]"
           >
             <motion.span
               aria-hidden
               initial={{ width: 0 }}
               animate={{ width: `${(r[metric] / max) * 100}%` }}
               transition={{
-                duration: 0.8,
-                delay: i * 0.03,
+                duration: 0.5,
+                delay: i * 0.02,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={cn(
-                "absolute inset-y-0 left-0 rounded-lg opacity-[0.13] transition-opacity group-hover:opacity-25",
-                HUE_BG[hue],
-              )}
+              className="absolute inset-y-0.5 left-0 rounded-[4px] bg-marker"
             />
             <span className="relative z-10 min-w-0 truncate" title={r.key}>
               {renderKey ? renderKey(r.key) : r.key}
             </span>
-            <span className="relative z-10 flex shrink-0 items-center gap-3 font-mono text-xs tabular">
-              <span className="w-10 text-right text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="relative z-10 flex shrink-0 items-center gap-3 text-sm tabular">
+              <span className="w-14 text-right text-muted-foreground">
                 {pct}%
               </span>
-              <span className="w-12 text-right">{formatNumber(r[metric])}</span>
+              <span className="w-14 text-right">{formatNumber(r[metric])}</span>
             </span>
           </li>
         );
@@ -78,14 +73,12 @@ function Rows({
 export function BreakdownCard({
   title,
   icon,
-  hue,
   tabs,
   limit = 8,
   className,
 }: {
   title: string;
   icon: ReactNode;
-  hue: Hue;
   tabs: BreakdownTab[];
   limit?: number;
   className?: string;
@@ -106,7 +99,6 @@ export function BreakdownCard({
 
   return (
     <Panel
-      hue={hue}
       className={className}
       title={title}
       icon={icon}
@@ -119,7 +111,7 @@ export function BreakdownCard({
                 onClick={() => setActive(t.id)}
                 aria-pressed={t.id === active}
                 className={cn(
-                  "relative rounded-md px-2 py-0.5 text-xs transition-colors",
+                  "relative isolate rounded-md px-2 py-1 text-sm transition-colors",
                   t.id === active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -146,15 +138,14 @@ export function BreakdownCard({
         </div>
       }
     >
-      <div className="flex items-center justify-between px-4 pb-1 pt-3 text-[10px] uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center justify-between px-4 pb-1 pt-3 text-xs first-letter:capitalize text-muted-foreground">
         <span>{tab.label}</span>
-        <span>{metric}</span>
+        <span className="capitalize">{metric}</span>
       </div>
       <div className="px-1.5 pb-3">
         {tab.rows.length ? (
           <Rows
             rows={tab.rows.slice(0, limit)}
-            hue={hue}
             renderKey={tab.renderKey}
             metric={metric}
             total={total}
@@ -168,13 +159,13 @@ export function BreakdownCard({
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass max-w-2xl border-border">
+        <DialogContent className="max-w-2xl px-4">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 !px-0">
               {title} · {tab.label}
             </DialogTitle>
           </DialogHeader>
-          <label className="glass flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
+          <label className="panel flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
             <Search className="size-4 text-muted-foreground" />
             <input
               autoFocus
@@ -187,7 +178,6 @@ export function BreakdownCard({
           <div className="max-h-[60vh] overflow-y-auto pr-1">
             <Rows
               rows={filtered}
-              hue={hue}
               renderKey={tab.renderKey}
               metric={metric}
               total={total}

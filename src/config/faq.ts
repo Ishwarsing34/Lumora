@@ -15,6 +15,11 @@ export const FAQS: FAQItem[] = [
       "No. The dashboard is made to be read by anyone. The only technical part is pasting one line into your website, and whoever built your site can do that for you.",
   },
   {
+    question: "Who is it for?",
+    answer:
+      "Anyone with a website: shop owners checking which posts bring customers, writers who want to know what gets read, freelancers with a portfolio, and small teams who want one page everyone understands.",
+  },
+  {
     question: "Will it slow down my website?",
     answer:
       "You shouldn't notice it. The script is about 3.5 KB when it's sent, smaller than most icons, and it loads in the background after your page.",
@@ -37,7 +42,7 @@ export const FAQS: FAQItem[] = [
   {
     question: "Can I track custom events and goals?",
     answer:
-      'Absolutely. Call window.lumora.event("signup") (or window.lumora.event("cta", "Start trial")) from anywhere in your code, then mark that event as a goal to see conversion rates in your dashboard.',
+      'Yes. Call window.lumora.event("signup") (or window.lumora.event("cta", "Start trial")) from anywhere in your code, then mark that event as a goal to see conversion rates in your dashboard.',
   },
   {
     question: "Can I self-host it?",

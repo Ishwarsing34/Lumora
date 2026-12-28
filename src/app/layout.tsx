@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { instrumentSerif, jetbrainsMono, satoshi } from "./fonts";
+import { jetbrainsMono, satoshi } from "./fonts";
 import "./globals.css";
 import Provider from "./provider";
 
@@ -10,11 +10,11 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Lumora — Privacy-first, real-time web analytics",
+    default: "Lumora: see what happens on your website",
     template: "%s | Lumora",
   },
   description:
-    "Cookieless, open-source web analytics. Real-time visitors, goals, performance and engagement insights in one beautiful dashboard.",
+    "Cookieless, open-source web analytics. Real-time visitors, goals, performance and engagement insights in one clear dashboard.",
   keywords: [
     "web analytics",
     "privacy-first analytics",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    title: "Lumora — Privacy-first, real-time web analytics",
+    title: "Lumora: see what happens on your website",
     description:
       "Cookieless analytics with real-time visitors, goals and performance insights.",
     url: appUrl,
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#07070b" },
-    { media: "(prefers-color-scheme: light)", color: "#f8f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#131417" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f9f9" },
   ],
 };
 
@@ -49,7 +49,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${satoshi.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${satoshi.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         {selfTrackDomain && (

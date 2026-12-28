@@ -29,11 +29,7 @@ export const Logs = ({ logs }: { logs: any[] }) => {
   const { activeTab } = useSettingsTabStore();
 
   return (
-    <Card
-      className={`bg-transparent border border-border ${
-        activeTab !== "logs" ? "hidden" : ""
-      }`}
-    >
+    <Card className={`${activeTab !== "logs" ? "hidden" : ""}`}>
       <CardHeader>
         <CardTitle className="text-foreground">Product Log</CardTitle>
         <CardDescription>

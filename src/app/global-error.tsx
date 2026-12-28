@@ -17,9 +17,8 @@ export default function GlobalError({
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background:
-            "radial-gradient(circle at 20% 20%, rgba(139,92,246,.35), transparent 45%), radial-gradient(circle at 80% 80%, rgba(251,113,133,.3), transparent 45%), #07070b",
-          color: "#f4f4f8",
+          background: "#f8f9f9",
+          color: "#17181c",
           fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
           textAlign: "center",
           padding: 24,
@@ -29,8 +28,8 @@ export default function GlobalError({
           <p
             style={{
               fontSize: 72,
-              fontStyle: "italic",
-              fontFamily: "Georgia, serif",
+              fontWeight: 700,
+              letterSpacing: "-0.04em",
               margin: 0,
             }}
           >
@@ -54,9 +53,9 @@ export default function GlobalError({
               marginTop: 16,
               padding: "10px 20px",
               borderRadius: 10,
-              border: 0,
-              background: "linear-gradient(135deg,#8b5cf6,#fb7185)",
-              color: "white",
+              border: "1.5px solid #17181c",
+              background: "#ffcb29",
+              color: "#17181c",
               fontWeight: 600,
               cursor: "pointer",
             }}

@@ -1,66 +1,37 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useEffect, useState, type ReactNode } from "react";
 
-export type Hue = "violet" | "aqua" | "coral" | "lime" | "amber";
+type ChartColor = "lamp" | "ink" | "signal" | "muted" | "border" | "card";
 
-export const HUE_VAR: Record<Hue, string> = {
-  violet: "var(--aurora-violet)",
-  aqua: "var(--aurora-aqua)",
-  coral: "var(--aurora-coral)",
-  lime: "var(--aurora-lime)",
-  amber: "var(--aurora-amber)",
-};
-
-export const HUE_TEXT: Record<Hue, string> = {
-  violet: "text-aurora-violet",
-  aqua: "text-aurora-aqua",
-  coral: "text-aurora-coral",
-  lime: "text-aurora-lime",
-  amber: "text-aurora-amber",
-};
-
-export const HUE_BG: Record<Hue, string> = {
-  violet: "bg-aurora-violet",
-  aqua: "bg-aurora-aqua",
-  coral: "bg-aurora-coral",
-  lime: "bg-aurora-lime",
-  amber: "bg-aurora-amber",
+const FALLBACK: Record<ChartColor, string> = {
+  lamp: "#ffcb29",
+  ink: "#17181c",
+  signal: "#254eda",
+  muted: "#595c64",
+  border: "#d9dbde",
+  card: "#ffffff",
 };
 
 /**
  * SVG attributes (used by Recharts) can't resolve CSS variables, so read the
- * resolved aurora colours from :root and refresh them when the theme changes.
+ * resolved colours from :root and refresh them when the theme changes.
  */
-export function useAuroraColors() {
+export function useChartColors() {
   const { resolvedTheme } = useTheme();
-  const [colors, setColors] = useState<
-    Record<Hue | "muted" | "border" | "fg", string>
-  >({
-    violet: "#8b5cf6",
-    aqua: "#22d3ee",
-    coral: "#fb7185",
-    lime: "#a3e635",
-    amber: "#fbbf24",
-    muted: "#8b8b98",
-    border: "#23232c",
-    fg: "#f4f4f8",
-  });
+  const [colors, setColors] = useState(FALLBACK);
   useEffect(() => {
     const s = getComputedStyle(document.documentElement);
     const v = (name: string) => `hsl(${s.getPropertyValue(name).trim()})`;
     setColors({
-      violet: v("--aurora-violet"),
-      aqua: v("--aurora-aqua"),
-      coral: v("--aurora-coral"),
-      lime: v("--aurora-lime"),
-      amber: v("--aurora-amber"),
+      lamp: v("--lamp"),
+      ink: v("--ink"),
+      signal: v("--signal"),
       muted: v("--muted-foreground"),
       border: v("--border"),
-      fg: v("--foreground"),
+      card: v("--card"),
     });
   }, [resolvedTheme]);
   return colors;
@@ -72,46 +43,31 @@ export function Panel({
   action,
   className,
   children,
-  hue = "violet",
 }: {
   title?: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
   children: ReactNode;
-  hue?: Hue;
 }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
-      }}
-      style={{ ["--spot" as string]: HUE_VAR[hue] }}
+    <section
       className={cn(
-        "spotlight flex flex-col rounded-2xl border bg-card/70 backdrop-blur-sm",
+        "panel flex min-w-0 flex-col overflow-hidden rounded-2xl",
         className,
       )}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
-          <h3 className="flex items-center gap-2 text-sm font-medium">
-            {icon && (
-              <span className={cn("[&_svg]:size-4", HUE_TEXT[hue])}>
-                {icon}
-              </span>
-            )}
+        <header className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-2">
+          <h3 className="flex items-center gap-2 text-[15px] font-bold [&_svg]:size-4">
+            {icon}
             {title}
           </h3>
           {action}
         </header>
       )}
       <div className="flex-1">{children}</div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -129,7 +85,7 @@ export function DeltaChip({
     return (
       <span
         className={cn(
-          "rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground",
+          "rounded-md bg-muted px-1.5 py-0.5 text-xs font-bold text-muted-foreground",
           className,
         )}
       >
@@ -142,10 +98,10 @@ export function DeltaChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-medium tabular",
+        "inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium tabular",
         good === null && "bg-muted text-muted-foreground",
-        good === true && "bg-aurora-lime/15 text-aurora-lime",
-        good === false && "bg-aurora-coral/15 text-aurora-coral",
+        good === true && "bg-good/10 text-good",
+        good === false && "bg-bad/10 text-bad",
         className,
       )}
     >
@@ -168,8 +124,8 @@ export function EmptyState({
       {icon && (
         <div className="text-muted-foreground [&_svg]:size-7">{icon}</div>
       )}
-      <p className="text-sm font-medium">{title}</p>
-      {hint && <p className="max-w-xs text-xs text-muted-foreground">{hint}</p>}
+      <p className="font-bold">{title}</p>
+      {hint && <p className="max-w-xs text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }

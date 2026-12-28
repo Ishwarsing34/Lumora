@@ -54,14 +54,14 @@ export const DeleteModal = () => {
           <button
             onClick={onClose}
             disabled={deleting}
-            className="bg-card hover:bg-muted px-6 py-0 rounded-lg w-fit h-8 text-foreground text-xs"
+            className="h-9 w-fit rounded-lg px-4 text-sm font-bold hover:bg-muted"
           >
             Cancel
           </button>
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="bg-destructive hover:bg-destructive/90 px-6 py-0 rounded-lg w-fit h-8 text-white text-xs"
+            className="h-9 w-fit rounded-lg bg-destructive px-4 text-sm font-bold text-destructive-foreground hover:bg-destructive/90"
           >
             {deleting ? "Deleting..." : "Delete"}
           </button>

@@ -1,10 +1,9 @@
 import { Dashboard } from "@/components/dashboard/dashboard";
-import { AuroraBackground } from "@/components/motion";
+import { Logo } from "@/components/globals/logo";
 import { ThemeToggle } from "@/components/globals/theme-toggle";
 import { getSharedProject } from "@/lib/project-access";
 import { loadDashboard } from "@/use-cases/dashboard";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -33,13 +32,11 @@ export default async function SharedDashboardPage({
 
   return (
     <div className="relative min-h-screen">
-      <AuroraBackground intensity={0.45} className="fixed" />
-      <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
+      <header className="sticky top-0 z-30 border-b-[1.5px] border-line bg-background">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.svg" width={24} height={24} alt="" />
-            <span className="font-semibold">Lumora</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <Link href="/" className="flex items-center gap-3">
+            <Logo size={28} />
+            <span className="rounded-md bg-lamp px-2 py-0.5 text-xs font-bold text-lamp-ink">
               Public dashboard
             </span>
           </Link>

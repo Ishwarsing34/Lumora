@@ -6,7 +6,7 @@ import { flagEmoji } from "@/lib/format";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Panel, useAuroraColors } from "./shared";
+import { Panel, useChartColors } from "./shared";
 
 type Shape = { code: string; name: string; d: string };
 
@@ -37,7 +37,7 @@ export function WorldMap({
   countries: BreakdownRow[];
   className?: string;
 }) {
-  const c = useAuroraColors();
+  const c = useChartColors();
   const shapes = useWorldShapes();
   const [hover, setHover] = useState<{
     shape: Shape;
@@ -56,30 +56,25 @@ export function WorldMap({
 
   return (
     <Panel
-      hue="aqua"
       title="Visitors around the world"
       icon={<Globe2 />}
       className={className}
       action={
-        <span className="font-mono text-xs text-muted-foreground">
+        <span className="tabular text-xs text-muted-foreground">
           {countries.length} countries
         </span>
       }
     >
-      <div className="relative" onMouseLeave={() => setHover(null)}>
+      <div
+        className="relative flex h-full items-center"
+        onMouseLeave={() => setHover(null)}
+      >
         <svg
           viewBox="0 0 960 470"
           className="h-auto w-full"
           role="img"
           aria-label="World map of visitors by country"
         >
-          <defs>
-            <radialGradient id="map-glow" cx="50%" cy="50%" r="60%">
-              <stop offset="0%" stopColor={c.aqua} stopOpacity={0.07} />
-              <stop offset="100%" stopColor={c.aqua} stopOpacity={0} />
-            </radialGradient>
-          </defs>
-          <rect width="960" height="470" fill="url(#map-glow)" />
           {!shapes && (
             <rect
               width="960"
@@ -100,11 +95,11 @@ export function WorldMap({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: Math.min(i * 0.004, 0.6), duration: 0.5 }}
-                fill={v ? c.aqua : c.muted}
-                fillOpacity={v ? a : 0.12}
-                stroke={c.border}
-                strokeWidth={0.5}
-                className="cursor-pointer transition-[fill-opacity] duration-200 hover:!fill-opacity-100"
+                fill={hover?.shape === s ? c.lamp : v ? c.ink : c.muted}
+                fillOpacity={hover?.shape === s ? 1 : v ? a : 0.14}
+                stroke={c.card}
+                strokeWidth={0.6}
+                className="cursor-pointer"
                 onMouseMove={(e) => {
                   const r = (
                     e.currentTarget.ownerSVGElement as SVGSVGElement
@@ -127,13 +122,13 @@ export function WorldMap({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.12 }}
-              className="glass pointer-events-none absolute z-20 rounded-lg px-2.5 py-1.5 text-xs shadow-xl"
+              className="sticker pointer-events-none absolute z-20 rounded-lg px-2.5 py-1.5 text-sm"
               style={{ left: hover.x + 12, top: hover.y + 12 }}
             >
               <p className="font-medium">
                 {flagEmoji(hover.shape.code)} {hover.shape.name}
               </p>
-              <p className="font-mono text-muted-foreground tabular">
+              <p className="text-muted-foreground tabular">
                 {formatNumber(byCode.get(hover.shape.code) ?? 0, {
                   compact: false,
                 })}{" "}
@@ -147,12 +142,12 @@ export function WorldMap({
         </AnimatePresence>
 
         {/* legend */}
-        <div className="absolute bottom-3 left-4 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+        <div className="absolute bottom-3 left-4 flex items-center gap-2 tabular text-xs text-muted-foreground">
           <span>0</span>
           <span
             className="h-1.5 w-24 rounded-full"
             style={{
-              background: `linear-gradient(90deg, ${c.aqua.replace(")", " / 0.15)")}, ${c.aqua})`,
+              background: `linear-gradient(90deg, ${c.ink.replace(")", " / 0.18)")}, ${c.ink})`,
             }}
           />
           <span>{formatNumber(max)}</span>
