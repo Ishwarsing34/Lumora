@@ -23,7 +23,7 @@ from typing import Any
 from lumora_agent.graph import build_graph, opening_messages
 from lumora_agent.models import build_model, explain_error, status_of
 
-from .patient import Patient, is_outage
+from .patient import Patient, is_outage, is_too_big
 from .progress import OldProgress, load, save
 from .scenarios import SCENARIOS, Scenario
 from .score import Score, mark, summarise
@@ -37,7 +37,7 @@ class NotAnswered(Exception):
     """The provider got in the way, so there is nothing to mark."""
 
     def __init__(self, cause: Exception):
-        self.too_big = status_of(cause) == 413
+        self.too_big = is_too_big(cause)
         self.limit = status_of(cause) == 429
         super().__init__(
             "One request was bigger than this key allows per minute."
@@ -178,8 +178,13 @@ async def main() -> int:
     if not complete:
         print(f"\n{len(scores)} of {len(jobs)} done.", stopped or "Budget reached.")
         if saved:
-            again = "tomorrow" if stopped and stopped.limit else "when that's sorted"
-            print(f"Progress is saved. Run the same command {again} to continue.")
+            if stopped and stopped.too_big:
+                again = "to retry the rest. A key with higher limits may be needed"
+            elif stopped and stopped.limit:
+                again = "tomorrow to continue"
+            else:
+                again = "when that's sorted to continue"
+            print(f"Progress is saved. Run the same command {again}.")
         return 1
     result = {
         "provider": a.provider,

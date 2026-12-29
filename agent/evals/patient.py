@@ -19,16 +19,29 @@ def is_outage(error: BaseException) -> bool:
     return type(error).__name__.endswith(("ConnectionError", "TimeoutError"))
 
 
+def is_too_big(error: BaseException) -> bool:
+    """One request over a per-minute limit. Waiting never helps, but other incidents may fit."""
+    status = status_of(error)
+    # Groq answers 429 for this too, and only its message tells the two apart
+    return status == 413 or (status == 429 and "too large" in str(error).lower())
+
+
 def wait_for(error: BaseException, attempt: int) -> float | None:
     """Seconds until it's worth trying again, or None to give up."""
     status = status_of(error)
-    if not is_outage(error) or status in NOT_AN_ANSWER - {408, 429} or attempt >= TRIES:
+    if (
+        is_too_big(error)
+        or not is_outage(error)
+        or status in NOT_AN_ANSWER - {408, 429}
+        or attempt >= TRIES
+    ):
         return None
     headers = getattr(getattr(error, "response", None), "headers", None) or {}
     try:
         wait = float(headers.get("retry-after", ""))
     except ValueError:
-        wait = 5.0 * 2**attempt
+        # Per-minute limits often come without a time to wait
+        wait = 61.0 if status == 429 else 5.0 * 2**attempt
     return wait + 1 if wait <= LONGEST_WAIT else None
 
 

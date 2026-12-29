@@ -22,7 +22,8 @@ ARGS = [
 
 
 class Refused(Exception):
-    def __init__(self, status: int, retry_after: str | None = None):
+    def __init__(self, status: int, retry_after: str | None = None, message: str = ""):
+        super().__init__(message)
         self.status_code = status
         headers = {"retry-after": retry_after} if retry_after else {}
         self.response = type("Response", (), {"headers": headers})()
@@ -115,6 +116,22 @@ async def test_the_budget_counts_earlier_days(day):
     assert spent > 0
     assert await day(10_000, "--budget", str(spent)) == 1
     assert len(answers(day.saved)) == count
+
+
+async def test_an_oversized_request_is_skipped_without_waiting(day, monkeypatch, capsys):
+    big = Refused(429, message="Request too large for model: Limit 1000, Requested 1347")
+    assert patient.wait_for(big, 0) is None
+    real = run.investigate
+
+    async def investigate(model, scenario, *args):
+        if scenario.id == "error-500":
+            raise run.NotAnswered(big)
+        return await real(model, scenario, *args)
+
+    monkeypatch.setattr(run, "investigate", investigate)
+    assert await day(10_000) == 1
+    assert len(answers(day.saved)) == 58
+    assert "higher limits" in capsys.readouterr().out
 
 
 async def test_short_limits_are_waited_out_and_not_timed(monkeypatch):
