@@ -108,6 +108,17 @@ export default function ResultsPage() {
             </tbody>
           </table>
         </div>
+        {scored[0] && (
+          <p className="max-w-prose text-muted-foreground">
+            Each incident ran once with memory and once without, so a gap of one
+            or two could be chance. Before a report is accepted, a checker
+            compares its figures with the data. For {nameOf(scored[0])} it sent
+            back{" "}
+            {(scored[0].withoutMemory?.falseClaims ?? 0) +
+              (scored[0].withMemory?.falseClaims ?? 0)}{" "}
+            unsupported statements before an owner would have seen them.
+          </p>
+        )}
         {agents[0] && <ByKind result={agents[0]} />}
       </section>
 

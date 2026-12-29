@@ -176,7 +176,7 @@ It's a small set written by the project's own author, so treat it as a check aga
 `agent/evals/` runs the real graph, prompt, tools and fact checker on **30 simulated incidents** with known causes: outages, traffic spikes and visits that stopped. Scores appear at `/results`.
 
 - **Fixed rules decide the score,** not another AI. The agent names a cause type and the scorer compares it.
-- **With and without memory,** to show whether RAG helps. Five incidents have a fix the owner wrote down before, such as "restart the service called kiln-web", which no model could guess.
+- **With and without memory,** to show whether RAG helps. Five incidents have a fix the owner wrote down before, such as "restart the service called kiln-web", which can't be guessed. Two of the five can sometimes be met with general advice, so read that column loosely.
 - **Traps:** two incidents come with an old note about the same symptom and a different cause.
 - **Honesty:** one incident can't be explained by the data, and being sure about it counts as wrong.
 
@@ -190,7 +190,17 @@ EVAL_API_KEY=... pnpm eval:agent --provider anthropic --model claude-opus-5-6 \
 
 **A run can be split over several days,** for keys with a daily limit. Finished incidents are saved in `evals/progress/`, short limits are waited out, and a daily limit stops the run. The same command continues the next day. An incident cut off by a limit is run again, never marked wrong, and waiting doesn't count towards the time shown. If the agent's code changes in between, the run has to start over (`--restart`), so a score never mixes two versions. The key's per-minute limit matters more: some investigations send over 8,000 tokens a minute, so Groq's free plan can't finish every incident.
 
-The scripted baseline, which only looks at whether the site loads, gets **18 of 30**. That is the floor. **No AI model has been scored yet.**
+The scripted baseline, which only looks at whether the site loads, gets **18 of 30**. That is the floor.
+
+| December 2026         | Right cause | With memory  | Sure but wrong | Passed on a known fix | Cost each |
+| --------------------- | ----------- | ------------ | -------------- | --------------------- | --------- |
+| Gemini 3.5 Flash-Lite | 27 of 30    | **28 of 30** | 2              | 5 of 5 (2 without)    | $0.004    |
+| Script, no AI         | 18 of 30    | 18 of 30     | 0              | 0 of 5                | free      |
+
+- **Memory helped with fixes, not clearly with causes.** One extra right answer in a single run could be chance.
+- **It got every outage right.** Both misses with memory were traffic spikes: a scraper it took for a campaign, and the one that can't be explained, where it should have said so.
+- **The fact checker earned its place.** It sent back 20 unsupported statements across the 60 runs, before an owner would have seen them.
+- **Limits:** one run per incident, one small model, and incidents written by the project's own author.
 
 **Try it without a key:** set `AGENT_PRACTICE_MODEL="true"`, start the agent (step 6 below), and choose **Practice (no key)** in Settings → AI models. It runs the real tools on real data, but follows a script instead of an AI model.
 
