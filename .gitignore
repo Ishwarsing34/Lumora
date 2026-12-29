@@ -56,3 +56,6 @@ prisma/data
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# half-finished agent scoring
+/evals/progress/

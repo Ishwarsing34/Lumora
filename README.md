@@ -188,6 +188,8 @@ EVAL_API_KEY=... pnpm eval:agent --provider anthropic --model claude-opus-5-6 \
   --input-price 4 --output-price 20 --budget 3
 ```
 
+**Free keys work too, over several days.** Finished incidents are saved in `evals/progress/`, short limits are waited out, and a daily limit stops the run. The same command continues the next day. An incident cut off by a limit is run again, never marked wrong, and waiting doesn't count towards the time shown. If the agent's code changes in between, the run has to start over (`--restart`), so a score never mixes two versions.
+
 The scripted baseline, which only looks at whether the site loads, gets **18 of 30**. That is the floor. **No AI model has been scored yet.**
 
 **Try it without a key:** set `AGENT_PRACTICE_MODEL="true"`, start the agent (step 6 below), and choose **Practice (no key)** in Settings → AI models. It runs the real tools on real data, but follows a script instead of an AI model.

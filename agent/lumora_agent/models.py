@@ -18,13 +18,18 @@ _OPENAI_REASONING = re.compile(r"^(o\d|gpt-([5-9]|\d{2}))(?!.*-chat)")
 
 
 def build_model(
-    provider: str, model: str, api_key: str, allow_practice: bool, base_url: str | None = None
+    provider: str,
+    model: str,
+    api_key: str,
+    allow_practice: bool,
+    base_url: str | None = None,
+    retries: int = 2,
 ) -> BaseChatModel:
     common: dict[str, Any] = {
         "model": model,
         "api_key": api_key,
         "timeout": TIMEOUT,
-        "max_retries": 2,
+        "max_retries": retries,
     }
     if provider == "practice":
         if allow_practice:
@@ -52,7 +57,7 @@ def build_model(
         # Heavy to import, so only when it's used
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatGoogleGenerativeAI(**common)
+        return ChatGoogleGenerativeAI(**common | {"max_retries": max(retries, 1)})
     elif base_url and base_url.startswith("https://"):
         # Everyone else speaks OpenAI's chat format at their own address
         return ChatOpenAI(
@@ -64,7 +69,7 @@ def build_model(
     raise ValueError("Unknown provider")
 
 
-def _status_of(error: BaseException | None) -> int | None:
+def status_of(error: BaseException | None) -> int | None:
     """Providers put the HTTP status in different places, sometimes on the cause."""
     while error:
         for name in ("status_code", "code"):
@@ -76,7 +81,7 @@ def _status_of(error: BaseException | None) -> int | None:
 
 def explain_error(error: Exception) -> str:
     """A message that is safe to show. Provider errors can echo parts of a key."""
-    status = _status_of(error)
+    status = status_of(error)
     if status == 401:
         return "The AI provider rejected your API key. Check it in Settings → AI models."
     if status == 402:
