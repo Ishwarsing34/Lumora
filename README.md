@@ -188,7 +188,7 @@ EVAL_API_KEY=... pnpm eval:agent --provider anthropic --model claude-opus-5-6 \
   --input-price 4 --output-price 20 --budget 3
 ```
 
-**Free keys work too, over several days.** Finished incidents are saved in `evals/progress/`, short limits are waited out, and a daily limit stops the run. The same command continues the next day. An incident cut off by a limit is run again, never marked wrong, and waiting doesn't count towards the time shown. If the agent's code changes in between, the run has to start over (`--restart`), so a score never mixes two versions.
+**A run can be split over several days,** for keys with a daily limit. Finished incidents are saved in `evals/progress/`, short limits are waited out, and a daily limit stops the run. The same command continues the next day. An incident cut off by a limit is run again, never marked wrong, and waiting doesn't count towards the time shown. If the agent's code changes in between, the run has to start over (`--restart`), so a score never mixes two versions. The key's per-minute limit matters more: some investigations send over 8,000 tokens a minute, so Groq's free plan can't finish every incident.
 
 The scripted baseline, which only looks at whether the site loads, gets **18 of 30**. That is the floor. **No AI model has been scored yet.**
 
