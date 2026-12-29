@@ -15,7 +15,13 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-8b5cf6)
 
+[Live site](https://lumora-analytics.vercel.app) · [Case study](docs/CASE_STUDY.md) · [Agent scores](https://lumora-analytics.vercel.app/results)
+
 </div>
+
+**When a website breaks, Lumora emails its owner and an AI agent works out why.** On 30 simulated incidents the agent found the right cause in **28**, against 18 for a script without AI. The [case study](docs/CASE_STUDY.md) covers the decisions, the results and what went wrong.
+
+> Lumora began as a fork of [Weblytics](https://github.com/Mihir2423/analytics) by Mihir. See [Credits](#credits).
 
 ![Lumora landing page](docs/screenshots/landing.png)
 
@@ -38,6 +44,7 @@ Cookieless visitor counting · live visitors · goals & custom events · Web Vit
 - [Security & privacy](#security--privacy)
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
+- [Credits](#credits)
 - [License](#license)
 
 ---
@@ -521,6 +528,16 @@ A production server refuses to start without `AUTH_SECRET`, so a misconfigured d
 | Tracker requests return 400                     | `data-domain` must match the site's hostname (for example `www.` vs. the bare domain) |
 | Build fails with `no direct app page entry`     | A dev server is writing `.next` at the same time. Stop it and rebuild.                |
 
+## Credits
+
+Lumora is a modified version of **[Weblytics](https://github.com/Mihir2423/analytics)**, Copyright (C) 2025 Mihir ([@Mihir2423](https://github.com/Mihir2423)), used under AGPL-3.0. Changes since December 2026 are by Ishwarsing Girase.
+
+| From Weblytics                                                                                                | Added or rebuilt in Lumora                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The starting web app: Google sign-in, projects, the tracking script, basic charts, page metadata and settings | **New:** incident agent, memory search, evaluation, uptime and traffic monitoring, email alerts, stats API, goals, share links, tests and CI. **Rebuilt:** stats and event storage, security, landing page and design |
+
+The first commit in this repository is the original code, so `git diff c708af8 HEAD` shows every change. Claude Code was used as a coding assistant.
+
 ## License
 
-[AGPL-3.0](LICENSE). Lumora is a heavily modified fork of an earlier AGPL-licensed project, and the required attribution is kept in `LICENSE`. If you run a modified version as a public service, publish your source and set `NEXT_PUBLIC_SOURCE_URL`.
+[AGPL-3.0](LICENSE), the same licence as the original. If you run a modified version as a public service, publish your source and set `NEXT_PUBLIC_SOURCE_URL`.
